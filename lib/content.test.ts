@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadBank } from "@/lib/bank";
 import { AREAS, areaTopics, findTopic, listTopics } from "@/lib/content";
+import { hasDuplicateChoices, KNOWN_DUPLICATE_CHOICES } from "@/lib/content-exceptions";
 
 describe("conteúdo do banco", () => {
   const topics = listTopics();
@@ -28,9 +29,16 @@ describe("conteúdo do banco", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const q of questions) {
       expect(q.choices, q.id).toHaveLength(5);
-      expect(q.answerKey, q.id).toBeGreaterThanOrEqual(0);
-      expect(q.answerKey, q.id).toBeLessThanOrEqual(4);
+      expect([0, 1, 2, 3, 4], q.id).toContain(q.answerKey);
     }
+  });
+
+  it("nenhuma questão repete alternativas, fora as exceções conhecidas", () => {
+    const { questions } = loadBank();
+    const repeated = questions.filter((q) => hasDuplicateChoices(q.choices)).map((q) => q.id);
+    expect(repeated.filter((id) => !(id in KNOWN_DUPLICATE_CHOICES))).toEqual([]);
+    // Exceção que já não repete alternativas (ou cujo id sumiu) deve sair da lista.
+    expect(repeated.sort()).toEqual(Object.keys(KNOWN_DUPLICATE_CHOICES).sort());
   });
 
   it("questões de banca informam a fonte", () => {

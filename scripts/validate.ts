@@ -1,6 +1,7 @@
 // npm run validate — falha (exit 1) se o conteúdo violar as regras do projeto.
 import { EXAM } from "@/lib/exam";
 import { listTopics } from "@/lib/content";
+import { hasDuplicateChoices, KNOWN_DUPLICATE_CHOICES } from "@/lib/content-exceptions";
 import { gaps } from "@/lib/mock-exam";
 import type { Question } from "@/types";
 
@@ -34,6 +35,11 @@ function check(q: Question, where: string, expected: "authored" | "exam", slug: 
     mistakes.push(`${r}: precisa ter exatamente 5 alternativas`);
   else if (q.choices.some((a) => typeof a !== "string" || !a.trim()))
     mistakes.push(`${r}: alternativa vazia`);
+  else if (hasDuplicateChoices(q.choices)) {
+    const known = KNOWN_DUPLICATE_CHOICES[q.id];
+    if (known) warnings.push(`${r}: alternativas repetidas (exceção conhecida: ${known})`);
+    else mistakes.push(`${r}: alternativas repetidas`);
+  }
   if (![0, 1, 2, 3, 4].includes(q.answerKey as number)) mistakes.push(`${r}: gabarito ausente ou inválido`);
   if (!q.statement?.trim()) mistakes.push(`${r}: enunciado vazio`);
   if (!q.explanation?.trim()) mistakes.push(`${r}: comentário vazio`);
