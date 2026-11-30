@@ -130,7 +130,7 @@ pnpm dev        # http://localhost:3000
 | Comando | O que faz |
 |---|---|
 | `pnpm dev` | Servidor de desenvolvimento |
-| `pnpm build` | Gera o build de produção |
+| `pnpm build` | Confere o conteúdo (`pnpm validate`) e gera o build de produção |
 | `pnpm lint` | Roda o ESLint |
 | `pnpm validate` | Confere o conteúdo: fontes, gabaritos e alternativas (`validate:strict` trata avisos como erros) |
 | `pnpm test:engine` | Testa a correção e a montagem dos simulados |
