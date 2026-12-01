@@ -11,8 +11,21 @@ function readJson(file: string): Question[] {
   return JSON.parse(fs.readFileSync(file, "utf8")) as Question[];
 }
 
+let cached: readonly Topic[] | undefined;
+
+/**
+ * Todos os tópicos, lidos de `content/` uma vez por processo (o build chama isto em cada página).
+ * Em `next dev` relê a cada chamada, para a edição de um .mdx ou .json aparecer sem reiniciar:
+ * o HMR não reavalia este módulo quando só o conteúdo muda. Não altere o array devolvido.
+ */
+export function listTopics(): readonly Topic[] {
+  if (process.env.NODE_ENV === "development") return readTopics();
+  cached ??= readTopics();
+  return cached;
+}
+
 /** Um tópico é qualquer pasta que contenha explicacao.mdx. O slug é único por área. */
-export function listTopics(): Topic[] {
+function readTopics(): Topic[] {
   const out: Topic[] = [];
   const visit = (dir: string, area: Area, subarea?: Subarea) => {
     if (!fs.existsSync(dir)) return;
