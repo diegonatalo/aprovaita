@@ -1,5 +1,16 @@
+import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { clearProgress, exportProgress, importProgress, recordMistakes, recordQuiz, saveAttempt, setTopicStatus } from "@/hooks/use-progress";
+import {
+  clearProgress,
+  discardUnreadableProgress,
+  exportProgress,
+  importProgress,
+  recordMistakes,
+  recordQuiz,
+  saveAttempt,
+  setTopicStatus,
+  useUnreadableProgress,
+} from "@/hooks/use-progress";
 import { topicKey, SCHEMA_VERSION, type Attempt, type Progress } from "@/lib/progress";
 
 const KEY = "aprovaita:progress:v1";
@@ -23,6 +34,7 @@ const attempt = (id: string): Attempt => ({
 beforeEach(() => {
   localStorage.clear();
   clearProgress();
+  localStorage.clear();
 });
 
 describe("progresso", () => {
@@ -109,5 +121,54 @@ describe("importProgress", () => {
     const result = importProgress(JSON.stringify({ version: SCHEMA_VERSION, topics: [], quizzes: {}, mistakes: "x", attempts: [] }));
     expect(result.ok).toBe(false);
     expect(read().topics).toEqual({ "a/b": "seen" });
+  });
+});
+
+describe("progresso que esta versão não lê", () => {
+  const UNREADABLE = "aprovaita:progress-unreadable:v1";
+  const old = JSON.stringify({ version: 1, topics: { "x/y": "seen" } });
+
+  it("avisa e guarda uma cópia antes da primeira gravação", () => {
+    localStorage.setItem(KEY, old);
+    const { result, rerender } = renderHook(() => useUnreadableProgress());
+    expect(result.current).toBe(old);
+
+    setTopicStatus("a/b", "seen");
+    rerender();
+    expect(localStorage.getItem(UNREADABLE)).toBe(old);
+    expect(read().topics).toEqual({ "a/b": "seen" });
+    expect(result.current).toBe(old);
+
+    // Uma segunda gravação não troca a cópia guardada.
+    setTopicStatus("a/c", "seen");
+    expect(localStorage.getItem(UNREADABLE)).toBe(old);
+  });
+
+  it("também guarda um JSON danificado", () => {
+    localStorage.setItem(KEY, "{quebrado");
+    setTopicStatus("a/b", "seen");
+    expect(localStorage.getItem(UNREADABLE)).toBe("{quebrado");
+  });
+
+  it("descartar apaga a cópia e o original ilegível, mas não o progresso atual", () => {
+    localStorage.setItem(KEY, old);
+    const { result, rerender } = renderHook(() => useUnreadableProgress());
+    discardUnreadableProgress();
+    rerender();
+    expect(result.current).toBeNull();
+    expect(localStorage.getItem(KEY)).toBeNull();
+
+    localStorage.setItem(KEY, old);
+    setTopicStatus("a/b", "seen");
+    discardUnreadableProgress();
+    expect(localStorage.getItem(UNREADABLE)).toBeNull();
+    expect(read().topics).toEqual({ "a/b": "seen" });
+  });
+
+  it("sem dado antigo, não há aviso", () => {
+    setTopicStatus("a/b", "seen");
+    const { result } = renderHook(() => useUnreadableProgress());
+    expect(result.current).toBeNull();
+    expect(localStorage.getItem(UNREADABLE)).toBeNull();
   });
 });

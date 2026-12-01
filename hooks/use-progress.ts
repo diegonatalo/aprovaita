@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import {
   EMPTY_PROGRESS,
   backupJson,
+  isCurrentProgressText,
   parseBackup,
   parseProgress,
   withAttempt,
@@ -42,13 +43,37 @@ function snapshot(): Progress {
   return cachedObject;
 }
 
+function readUnreadable(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEYS.progressUnreadable);
+  } catch {
+    return null;
+  }
+}
+
+/** Texto salvo que esta versão não lê (outra versão ou dado quebrado); null se não houver. */
+function unreadableSnapshot(): string | null {
+  const copy = readUnreadable();
+  if (copy !== null) return copy;
+  const text = readRaw();
+  return text !== null && !isCurrentProgressText(text) ? text : null;
+}
+
+const notify = () => listeners.forEach((f) => f());
+
 function save(p: Progress) {
   try {
+    // Sem migrar: o progresso que não dá para ler é guardado à parte antes da primeira gravação,
+    // para a pessoa ver o aviso e baixar uma cópia. Se nem a cópia couber, nada é sobrescrito.
+    const text = readRaw();
+    if (text !== null && !isCurrentProgressText(text) && readUnreadable() === null) {
+      localStorage.setItem(STORAGE_KEYS.progressUnreadable, text);
+    }
     localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(p));
   } catch {
     // armazenamento indisponível ou cheio: o progresso não persiste
   }
-  listeners.forEach((f) => f());
+  notify();
 }
 
 function subscribe(f: () => void) {
@@ -63,6 +88,21 @@ function subscribe(f: () => void) {
 /** Progresso salvo no navegador; vazio no servidor e antes da hidratação. */
 export function useProgress(): Progress {
   return useSyncExternalStore(subscribe, snapshot, () => EMPTY_PROGRESS);
+}
+
+/** Progresso salvo que esta versão do app não conseguiu ler, até a pessoa descartá-lo. */
+export function useUnreadableProgress(): string | null {
+  return useSyncExternalStore(subscribe, unreadableSnapshot, () => null);
+}
+
+/** Apaga de vez o progresso que não pôde ser lido (a cópia e, se ainda estiver lá, o original). */
+export function discardUnreadableProgress() {
+  try {
+    localStorage.removeItem(STORAGE_KEYS.progressUnreadable);
+    const text = readRaw();
+    if (text !== null && !isCurrentProgressText(text)) localStorage.removeItem(STORAGE_KEYS.progress);
+  } catch {}
+  notify();
 }
 
 export function setTopicStatus(key: string, status: TopicStatus) {
@@ -83,6 +123,11 @@ export function saveAttempt(t: Attempt) {
 
 export function exportProgress(): string {
   return backupJson(snapshot());
+}
+
+/** Progresso salvo agora, para comparar com um backup antes de importar. */
+export function currentProgress(): Progress {
+  return snapshot();
 }
 
 export function importProgress(text: string): { ok: boolean; error?: string } {

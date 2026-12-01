@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { exportProgress, importProgress } from "@/hooks/use-progress";
+import { currentProgress, exportProgress, importProgress } from "@/hooks/use-progress";
+import { parseBackup, progressSummary } from "@/lib/progress";
 
 export const Backup = () => {
   const [message, setMessage] = useState("");
@@ -15,9 +16,26 @@ export const Backup = () => {
     URL.revokeObjectURL(a.href);
   }
 
-  async function importData(file: File | undefined) {
+  async function importData(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    // Limpa a escolha: escolher o mesmo arquivo de novo volta a disparar a importação.
+    input.value = "";
     if (!file) return;
-    const r = importProgress(await file.text());
+    const text = await file.text();
+    const parsed = parseBackup(text);
+    if (!parsed.ok) {
+      setMessage(parsed.error);
+      return;
+    }
+    const confirmed = window.confirm(
+      `Importar este backup? O progresso salvo neste navegador (${progressSummary(currentProgress())}) ` +
+        `será substituído pelo do arquivo (${progressSummary(parsed.progress)}). Isso não pode ser desfeito.`,
+    );
+    if (!confirmed) {
+      setMessage("Importação cancelada. O progresso atual continua como estava.");
+      return;
+    }
+    const r = importProgress(text);
     setMessage(r.ok ? "Progresso importado." : (r.error ?? "Falha ao importar."));
   }
 
@@ -32,9 +50,9 @@ export const Backup = () => {
         <button onClick={exportData} className="btn btn-primary">
           Exportar JSON
         </button>
-        <label className="cursor-pointer btn btn-ghost">
+        <label className="cursor-pointer btn btn-ghost has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
           Importar JSON (substitui o atual)
-          <input type="file" accept="application/json" className="sr-only" onChange={(e) => importData(e.target.files?.[0])} />
+          <input type="file" accept="application/json" className="sr-only" onChange={(e) => importData(e.currentTarget)} />
         </label>
       </div>
       {message && <p role="status" className="text-sm">{message}</p>}

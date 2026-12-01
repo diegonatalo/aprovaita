@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { markSeen, TOPIC_PATH } from "./fixtures";
 
@@ -20,6 +21,7 @@ test("exporta o progresso e importa em outro navegador", async ({ page, browser 
   await expect(fresh.getByRole("button", { name: "Marcar como visto" })).toHaveAttribute("aria-pressed", "false");
 
   await fresh.goto("/app/progresso");
+  fresh.once("dialog", (dialog) => dialog.accept());
   await fresh.getByLabel("Importar JSON (substitui o atual)").setInputFiles(file);
   await expect(fresh.getByRole("status")).toHaveText("Progresso importado.");
 
@@ -51,4 +53,63 @@ test("recusa um arquivo que não é progresso", async ({ page }) => {
     buffer: Buffer.from('{"nada": true}'),
   });
   await expect(page.getByRole("status")).not.toHaveText("Progresso importado.");
+});
+
+test("importar pede confirmação; cancelar mantém o progresso e o mesmo arquivo serve de novo", async ({ page }) => {
+  await markSeen(page);
+  await page.goto("/app/progresso");
+  const empty = {
+    name: "vazio.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({ app: "aprovaita", version: 2, topics: {}, quizzes: {}, mistakes: [], attempts: [] }),
+    ),
+  };
+  const input = page.getByLabel("Importar JSON (substitui o atual)");
+
+  let question = "";
+  page.once("dialog", (dialog) => {
+    question = dialog.message();
+    return dialog.dismiss();
+  });
+  await input.setInputFiles(empty);
+  await expect(page.getByRole("status")).toHaveText(/Importação cancelada/);
+  expect(question).toContain("(1 tópico estudado,");
+  expect(question).toContain("(0 tópicos estudados,");
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await input.setInputFiles(empty);
+  await expect(page.getByRole("status")).toHaveText("Progresso importado.");
+
+  await page.goto(TOPIC_PATH);
+  await expect(page.getByRole("button", { name: "Marcar como visto" })).toHaveAttribute("aria-pressed", "false");
+});
+
+test("progresso de outra versão: avisa, guarda até a pessoa baixar e descartar", async ({ page }) => {
+  const old = JSON.stringify({ version: 1, topics: { "x/y": "seen" } });
+  await page.goto("/app");
+  await page.evaluate((text) => localStorage.setItem("aprovaita:progress:v1", text), old);
+  await page.reload();
+  const notice = page.getByRole("heading", { name: "Progresso antigo não pôde ser lido" });
+  await expect(notice).toBeVisible();
+
+  // Estudar não apaga o dado antigo antes de a pessoa decidir.
+  await markSeen(page);
+  await expect(notice).toBeVisible();
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Baixar cópia" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^progresso-nao-lido-\d{4}-\d{2}-\d{2}\.json$/);
+  const saved = await download.path();
+  expect(readFileSync(saved, "utf8")).toBe(old);
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Descartar" }).click();
+  await expect(notice).toHaveCount(0);
+
+  await page.reload();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Marcar como visto" })).toHaveAttribute("aria-pressed", "true");
 });

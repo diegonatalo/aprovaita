@@ -6,7 +6,12 @@ import { ExamTimer } from "./exam-timer";
 import { QuestionView } from "./question-view";
 import { grade } from "@/lib/grading";
 import { recordMistakes, saveAttempt } from "@/hooks/use-progress";
-import { clearExamSession, saveExamSession } from "@/hooks/use-exam-session";
+import {
+  clearExamSession,
+  onExamSessionChangedElsewhere,
+  readExamSession,
+  saveExamSession,
+} from "@/hooks/use-exam-session";
 import { type ExamSession, type Attempt } from "@/lib/progress";
 import type { Question } from "@/types";
 
@@ -14,10 +19,13 @@ export const ExamRunner = ({
   initial,
   bank,
   onFinished,
+  onExit,
 }: {
   initial: ExamSession;
   bank: Record<string, Question>;
   onFinished: (t: Attempt) => void;
+  /** Volta à tela de simulados quando a prova foi encerrada em outra aba. */
+  onExit: () => void;
 }) => {
   const questions = initial.order.map((id) => bank[id]).filter(Boolean);
   const [answers, setAnswers] = useState(initial.answers);
@@ -27,6 +35,10 @@ export const ExamRunner = ({
   const [paused, setPaused] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [endedElsewhere, setEndedElsewhere] = useState(false);
+  const finishButton = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
 
   // Estado mais recente para o intervalo e para finalizar (evita closures velhas).
   const last = useRef({ answers, flagged, current, remaining });
@@ -34,20 +46,38 @@ export const ExamRunner = ({
     last.current = { answers, flagged, current, remaining };
   });
   const closed = useRef(false);
+  // Esta aba já gravou a sessão: se ela sumir ou virar outra prova, foi outra aba que mexeu.
+  const wrote = useRef(false);
+
+  function isMine() {
+    const stored = readExamSession();
+    return stored ? stored.startedAt === initial.startedAt && stored.mockExam === initial.mockExam : !wrote.current;
+  }
+
+  function endElsewhere() {
+    closed.current = true;
+    setConfirming(false);
+    setEndedElsewhere(true);
+  }
 
   function persist() {
+    if (closed.current) return;
+    if (!isMine()) return endElsewhere();
     const u = last.current;
-    saveExamSession({
+    const saved = saveExamSession({
       ...initial,
       answers: u.answers,
       flagged: u.flagged,
       current: u.current,
       remainingSeconds: u.remaining,
     });
+    if (saved) wrote.current = true;
   }
 
   function finish() {
     if (closed.current) return;
+    // Finalizada ou descartada em outra aba: não grava uma segunda tentativa da mesma prova.
+    if (!isMine()) return endElsewhere();
     closed.current = true;
     const u = last.current;
     const c = grade(questions, u.answers);
@@ -97,6 +127,66 @@ export const ExamRunner = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answers, flagged, current, paused]);
 
+  // Outra aba finalizou, descartou ou começou outra prova.
+  useEffect(
+    () =>
+      onExamSessionChangedElsewhere(() => {
+        if (!closed.current && !isMine()) endElsewhere();
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  // Confirmação de finalizar: foco na opção segura, preso no diálogo; Esc fecha e devolve o foco.
+  useEffect(() => {
+    if (!confirming) return;
+    backButton.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeConfirm();
+        return;
+      }
+      if (e.key !== "Tab" || !dialog.current) return;
+      const items = [...dialog.current.querySelectorAll<HTMLElement>("button")];
+      const first = items[0];
+      const lastItem = items[items.length - 1];
+      const active = document.activeElement;
+      if (!dialog.current.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        lastItem.focus();
+      } else if (!e.shiftKey && active === lastItem) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [confirming]);
+
+  function closeConfirm() {
+    setConfirming(false);
+    finishButton.current?.focus();
+  }
+
+  if (endedElsewhere) {
+    return (
+      <section className="space-y-3 rounded-2xl border-2 border-warning bg-card p-5">
+        <h2 className="font-bold">Prova encerrada em outra aba</h2>
+        <p className="text-sm text-muted">
+          Este simulado foi finalizado, descartado ou substituído em outra aba deste navegador. Nada mais foi gravado
+          aqui, para não contar a mesma prova duas vezes.
+        </p>
+        <button onClick={onExit} className="btn btn-primary">
+          Voltar aos simulados
+        </button>
+      </section>
+    );
+  }
+
   const q = questions[current];
   const blank = questions.filter((x) => answers[x.id] == null).length;
   const isFlagged = flagged.includes(q.id);
@@ -108,24 +198,33 @@ export const ExamRunner = ({
         <span className="text-sm text-muted">
           Simulado {initial.mockExam} · {questions.length - blank}/{questions.length} respondidas
         </span>
-        <button onClick={() => setConfirming(true)} className="btn btn-primary btn-sm">
+        <button ref={finishButton} onClick={() => setConfirming(true)} className="btn btn-primary btn-sm">
           Finalizar
         </button>
       </div>
 
       {confirming && (
-        <div role="alertdialog" aria-label="Confirmar finalização" className="space-y-3 rounded-2xl border border-warning bg-card p-4">
-          <p className="font-semibold">
-            Finalizar o simulado?{" "}
-            {blank > 0 ? `${blank} questão(ões) em branco.` : "Todas respondidas."}
-          </p>
-          <div className="flex gap-2">
-            <button onClick={finish} className="btn btn-primary">
-              Sim, finalizar
-            </button>
-            <button onClick={() => setConfirming(false)} className="btn btn-ghost">
-              Voltar à prova
-            </button>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
+          <div
+            ref={dialog}
+            role="alertdialog"
+            aria-modal="true"
+            aria-label="Confirmar finalização"
+            aria-describedby="confirm-finish-text"
+            className="w-full max-w-md space-y-3 rounded-2xl border border-warning bg-card p-4 shadow-lg"
+          >
+            <p id="confirm-finish-text" className="font-semibold">
+              Finalizar o simulado?{" "}
+              {blank > 0 ? `${blank} questão(ões) em branco.` : "Todas respondidas."}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={finish} className="btn btn-primary">
+                Sim, finalizar
+              </button>
+              <button ref={backButton} onClick={closeConfirm} className="btn btn-ghost">
+                Voltar à prova
+              </button>
+            </div>
           </div>
         </div>
       )}

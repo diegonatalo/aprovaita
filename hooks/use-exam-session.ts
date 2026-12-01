@@ -5,9 +5,14 @@ import { parseExamSession, type ExamSession } from "@/lib/progress";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 // Prova em andamento (chave separada; gravar não notifica, para não re-renderizar a cada tique).
+// Outra aba que finaliza, descarta ou começa uma prova avisa esta pelo evento `storage`.
 const listeners = new Set<() => void>();
+
+type Stored = { session: ExamSession | null; invalid: boolean };
+const NONE: Stored = { session: null, invalid: false };
+
 let cachedText: string | null | undefined;
-let cachedObject: ExamSession | null = null;
+let cached: Stored = NONE;
 
 function readRaw(): string | null {
   try {
@@ -17,35 +22,61 @@ function readRaw(): string | null {
   }
 }
 
-function snapshot(): ExamSession | null {
+function snapshot(): Stored {
   const t = readRaw();
   if (t !== cachedText) {
     cachedText = t;
+    let session: ExamSession | null = null;
     try {
-      cachedObject = t ? parseExamSession(JSON.parse(t)) : null;
-    } catch {
-      cachedObject = null;
-    }
+      session = t ? parseExamSession(JSON.parse(t)) : null;
+    } catch {}
+    cached = { session, invalid: t !== null && session === null };
   }
-  return cachedObject;
+  return cached;
+}
+
+function subscribe(f: () => void) {
+  listeners.add(f);
+  const stop = onExamSessionChangedElsewhere(f);
+  return () => {
+    listeners.delete(f);
+    stop();
+  };
+}
+
+/** Prova em andamento salva; `invalid` quando há algo salvo que não é uma sessão válida. */
+export function useStoredExamSession(): Stored {
+  return useSyncExternalStore(subscribe, snapshot, () => NONE);
 }
 
 export function useExamSession(): ExamSession | null {
-  return useSyncExternalStore(
-    (f) => {
-      listeners.add(f);
-      return () => listeners.delete(f);
-    },
-    snapshot,
-    () => null,
-  );
+  return useStoredExamSession().session;
 }
 
-export function saveExamSession(a: ExamSession, notify = false) {
+/** Lê a sessão salva agora (para conferir, antes de gravar, se outra aba não a encerrou). */
+export function readExamSession(): ExamSession | null {
+  return snapshot().session;
+}
+
+/** Avisa quando a sessão salva muda em outra aba. */
+export function onExamSessionChangedElsewhere(f: () => void): () => void {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === STORAGE_KEYS.examSession) f();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
+}
+
+/** Grava a sessão; devolve false se o armazenamento recusou. */
+export function saveExamSession(a: ExamSession, notify = false): boolean {
+  let saved = true;
   try {
     localStorage.setItem(STORAGE_KEYS.examSession, JSON.stringify(a));
-  } catch {}
+  } catch {
+    saved = false;
+  }
   if (notify) listeners.forEach((f) => f());
+  return saved;
 }
 
 export function clearExamSession() {
