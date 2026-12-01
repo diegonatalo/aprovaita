@@ -1,30 +1,29 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { BankStatus } from "./bank-status";
 import { QuestionView } from "./question-view";
 import { AREA_NAMES } from "@/lib/exam";
+import { useBank } from "@/hooks/use-bank";
 import { recordMistakes, useProgress } from "@/hooks/use-progress";
 import type { TopicInfo } from "@/lib/bank";
-import type { Area, Question } from "@/types";
+import type { Area, RenderedQuestion } from "@/types";
 
-export const ReviewApp = ({
-  questions,
-  info,
-}: {
-  questions: Question[];
-  info: Record<string, TopicInfo>;
-}) => {
+/** Os textos das questões chegam por `useBank`; a página só traz os títulos dos tópicos. */
+export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
   const { mistakes } = useProgress();
+  const loaded = useBank();
+  const bank = loaded.status === "ready" ? loaded.bank : null;
   const [area, setArea] = useState<Area | "all">("all");
   const [topic, setTopic] = useState("all");
-  const [practicing, setPracticing] = useState<Question[] | null>(null);
+  const [practicing, setPracticing] = useState<RenderedQuestion[] | null>(null);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [graded, setGraded] = useState(false);
 
   const fromNotebook = useMemo(() => {
     const ids = new Set(mistakes);
-    return questions.filter((q) => ids.has(q.id));
-  }, [mistakes, questions]);
+    return bank ? Object.values(bank).filter((q) => ids.has(q.id)) : [];
+  }, [mistakes, bank]);
 
   const availableTopics = [...new Set(fromNotebook.map((q) => `${q.area}/${q.topicSlug}`))].filter(
     (k) => area === "all" || k.startsWith(`${area}/`),
@@ -81,6 +80,15 @@ export const ReviewApp = ({
             Corrigir
           </button>
         )}
+      </div>
+    );
+  }
+
+  if (!bank) {
+    return (
+      <div className="space-y-6">
+        <h1 className="font-display text-3xl font-extrabold">Caderno de erros</h1>
+        <BankStatus state={loaded} onRetry={loaded.retry} />
       </div>
     );
   }

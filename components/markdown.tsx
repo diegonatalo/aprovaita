@@ -1,7 +1,11 @@
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { RichText } from "./rich-text";
+import { markdownToHtml } from "@/lib/markdown";
 
-/** Renderiza Markdown (explicações e enunciados). Tabelas ganham rolagem horizontal no celular. */
+/**
+ * Renderiza Markdown (explicações) no servidor. Tabelas ganham rolagem horizontal no celular.
+ * Só em Server Components: o conversor não vai para o navegador. No cliente, use `RichText`
+ * com o HTML pronto de `RenderedQuestion`.
+ */
 export const Markdown = ({
   children,
   className = "",
@@ -11,27 +15,4 @@ export const Markdown = ({
   className?: string;
   /** Sem parágrafos: para trechos curtos dentro de outro elemento (alternativas). */
   inline?: boolean;
-}) => {
-  const Root = inline ? "span" : "div";
-  return (
-    <Root className={className}>
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          ...(inline ? { p: ({ children }) => <>{children}</> } : {}),
-          table: ({ children }) => (
-            <div className="table-wrap">
-              <table>{children}</table>
-            </div>
-          ),
-          input: ({ type, checked }) =>
-            type === "checkbox" ? (
-              <input type="checkbox" checked={checked} disabled readOnly className="mr-2" />
-            ) : null,
-        }}
-      >
-        {children}
-      </ReactMarkdown>
-    </Root>
-  );
-};
+}) => <RichText html={markdownToHtml(children, { inline })} className={className} inline={inline} />;

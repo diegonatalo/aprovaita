@@ -2,18 +2,18 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ExamSession } from "@/lib/progress";
-import type { Question } from "@/types";
+import type { RenderedQuestion } from "@/types";
 import { ExamRunner } from "./exam-runner";
 
-const question = (id: string, answerKey: Question["answerKey"]): Question => ({
+const question = (id: string, answerKey: RenderedQuestion["answerKey"]): RenderedQuestion => ({
   id,
   area: "portugues",
   topicSlug: "concordancia",
   origin: "authored",
-  statement: `Enunciado ${id}`,
-  choices: [`${id}-a`, `${id}-b`, `${id}-c`, `${id}-d`, `${id}-e`],
+  statementHtml: `<p>Enunciado ${id}</p>`,
+  choicesHtml: [`${id}-a`, `${id}-b`, `${id}-c`, `${id}-d`, `${id}-e`],
   answerKey,
-  explanation: "",
+  explanationHtml: "",
 });
 
 const bank = { q1: question("q1", 0), q2: question("q2", 1), q3: question("q3", 2) };

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Question } from "@/types";
+import type { QuestionMeta } from "@/types";
 
 /** Folha de respostas: um botão por questão, com estado (respondida, marcada para revisar, atual). */
 export const AnswerSheet = ({
@@ -10,7 +10,7 @@ export const AnswerSheet = ({
   current,
   onGo,
 }: {
-  questions: Question[];
+  questions: QuestionMeta[];
   answers: Record<string, number | null>;
   flagged: string[];
   current: number;

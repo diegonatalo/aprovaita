@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { renderQuestion } from "@/lib/bank";
 import { AREA_NAMES } from "@/lib/exam";
 import { findTopic, listTopics } from "@/lib/content";
 import { Markdown } from "@/components/markdown";
@@ -53,8 +54,8 @@ export default async function TopicPage({
         <Markdown className="prose-study">{t.content}</Markdown>
       </div>
 
-      <QuizCard topicKey={topicKey} quiz="A" questions={t.authored} />
-      <QuizCard topicKey={topicKey} quiz="B" questions={t.exam} />
+      <QuizCard topicKey={topicKey} quiz="A" questions={t.authored.map(renderQuestion)} />
+      <QuizCard topicKey={topicKey} quiz="B" questions={t.exam.map(renderQuestion)} />
     </article>
   );
 }

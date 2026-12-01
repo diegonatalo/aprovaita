@@ -66,6 +66,7 @@ describe("service worker: o que entra no cache", () => {
     expect(shouldCache(request("/landing/inicio.webp"), ORIGIN)).toBe(true);
     expect(shouldCache(request("/icon.svg"), ORIGIN)).toBe(true);
     expect(shouldCache(request("/manifest.webmanifest"), ORIGIN)).toBe(true);
+    expect(shouldCache(request("/app/questoes"), ORIGIN)).toBe(true);
   });
 
   it("nunca guarda respostas RSC, nem pela URL nem pelos cabeçalhos do roteador", () => {
@@ -105,6 +106,19 @@ describe("service worker: respostas", () => {
     const { dispatch } = loadWorker(offline, ["/app", "/app/estudar"]);
     const res = await dispatch(request("/app/estudar", { mode: "navigate" }));
     expect(await res?.text()).toBe("cached /app/estudar");
+  });
+
+  it("offline, o banco de questões vem da cópia guardada (simulado e revisão sem rede)", async () => {
+    const { dispatch } = loadWorker(offline, ["/app/questoes"]);
+    const res = await dispatch(request("/app/questoes"));
+    expect(await res?.text()).toBe("cached /app/questoes");
+  });
+
+  it("online, o banco de questões vem da rede e atualiza a cópia", async () => {
+    const { dispatch, entries } = loadWorker(online, ["/app/questoes"]);
+    const res = await dispatch(request("/app/questoes"));
+    expect(await res?.text()).toBe("fresh");
+    expect(await entries.get(`${ORIGIN}/app/questoes`)?.text()).toBe("fresh");
   });
 
   it("serve /_next/static/ do cache sem ir à rede", async () => {

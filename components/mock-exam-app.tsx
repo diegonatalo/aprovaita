@@ -1,16 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { BankStatus } from "./bank-status";
 import { ExamRunner } from "./exam-runner";
 import { Result } from "./result";
 import { AREA_NAMES, SUBAREA_NAMES, EXAM } from "@/lib/exam";
 import { formatDate, formatScore, formatTime } from "@/lib/format";
 import { durationSeconds, gaps, buildMockExam } from "@/lib/mock-exam";
+import { useBank } from "@/hooks/use-bank";
 import { useProgress } from "@/hooks/use-progress";
 import { clearExamSession, saveExamSession, useStoredExamSession } from "@/hooks/use-exam-session";
 import { type ExamSession, type Attempt } from "@/lib/progress";
 import type { TopicInfo } from "@/lib/bank";
-import type { Origin, Question } from "@/types";
+import type { Origin, QuestionMeta, RenderedQuestion } from "@/types";
 
 type Screen =
   | { kind: "home" }
@@ -20,27 +22,33 @@ type Screen =
 const ORIGIN: Record<"A" | "B", Origin> = { A: "authored", B: "exam" };
 const TITLE = { A: "Simulado A — questões autorais", B: "Simulado B — questões reais da banca" };
 
+const NO_QUESTIONS: Record<string, RenderedQuestion> = {};
+
+/** `index` vem no HTML (só o necessário para contar e sortear); os textos chegam por `useBank`. */
 export const MockExamApp = ({
-  questions,
+  index,
   info,
 }: {
-  questions: Question[];
+  index: QuestionMeta[];
   info: Record<string, TopicInfo>;
 }) => {
   const [screen, setScreen] = useState<Screen>({ kind: "home" });
   const progress = useProgress();
   const { session: examSession, invalid: invalidSession } = useStoredExamSession();
-  const bank = useMemo(() => Object.fromEntries(questions.map((q) => [q.id, q])), [questions]);
+  const loaded = useBank();
+  const bank = loaded.status === "ready" ? loaded.bank : NO_QUESTIONS;
+  const ready = loaded.status === "ready";
+  const ids = useMemo(() => new Set(index.map((q) => q.id)), [index]);
   // Uma prova cujas questões saíram todas do banco (atualização do conteúdo) não dá para retomar.
-  const resumable = !!examSession && examSession.order.some((id) => bank[id]);
+  const resumable = !!examSession && examSession.order.some((id) => ids.has(id));
 
   function start(which: "A" | "B") {
     const origin = ORIGIN[which];
-    const complete = gaps(questions, origin).length === 0;
+    const complete = gaps(index, origin).length === 0;
     const avoid = new Set(
       progress.attempts.filter((t) => t.mockExam === which).flatMap((t) => t.order),
     );
-    const drawn = buildMockExam(questions, origin, { avoid, partial: !complete });
+    const drawn = buildMockExam(index, origin, { avoid, partial: !complete });
     if (drawn.length === 0) return;
     const duration = durationSeconds(drawn.length);
     const initial: ExamSession = {
@@ -81,6 +89,8 @@ export const MockExamApp = ({
         </p>
       </header>
 
+      <BankStatus state={loaded} onRetry={loaded.retry} />
+
       {invalidSession && (
         <section className="space-y-3 rounded-2xl border-2 border-warning bg-card p-5">
           <h2 className="font-bold">Prova em andamento ilegível</h2>
@@ -107,7 +117,11 @@ export const MockExamApp = ({
           )}
           <div className="flex flex-wrap gap-2">
             {resumable && (
-              <button onClick={() => setScreen({ kind: "exam", initial: examSession })} className="btn btn-primary">
+              <button
+                onClick={() => setScreen({ kind: "exam", initial: examSession })}
+                disabled={!ready}
+                className="btn btn-primary"
+              >
                 Retomar
               </button>
             )}
@@ -125,10 +139,10 @@ export const MockExamApp = ({
 
       <div className="grid gap-4 sm:grid-cols-2">
         {(["A", "B"] as const).map((which) => {
-          const missing = gaps(questions, ORIGIN[which]);
-          const available = questions.filter((q) => q.origin === ORIGIN[which]).length;
+          const missing = gaps(index, ORIGIN[which]);
+          const available = index.filter((q) => q.origin === ORIGIN[which]).length;
           // só o tamanho importa aqui; rand fixo evita sortear a cada renderização
-          const reduced = buildMockExam(questions, ORIGIN[which], { partial: true, rand: () => 0 }).length;
+          const reduced = buildMockExam(index, ORIGIN[which], { partial: true, rand: () => 0 }).length;
           return (
             <section key={which} className="space-y-3 card p-4">
               <h2 className="font-bold">{TITLE[which]}</h2>
@@ -149,7 +163,7 @@ export const MockExamApp = ({
               )}
               <button
                 onClick={() => start(which)}
-                disabled={reduced === 0 || !!examSession || invalidSession}
+                disabled={!ready || reduced === 0 || !!examSession || invalidSession}
                 className="btn btn-primary"
               >
                 {missing.length === 0
@@ -192,7 +206,11 @@ export const MockExamApp = ({
                   </span>
                   <span className="flex items-center gap-3">
                     <strong className="tabular-nums">{formatScore(t.score)}</strong>
-                    <button onClick={() => setScreen({ kind: "result", attempt: t })} className="btn btn-ghost btn-sm">
+                    <button
+                      onClick={() => setScreen({ kind: "result", attempt: t })}
+                      disabled={!ready}
+                      className="btn btn-ghost btn-sm"
+                    >
                       Ver
                     </button>
                   </span>

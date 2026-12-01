@@ -106,7 +106,7 @@ São 40 questões: 8 de Português, 5 de Matemática, 3 de Legislação Municipa
 
 <div align="center">
 
-<img src="docs/assets/stack.svg" alt="Stack: Next.js 16, React 19, TypeScript 6, Tailwind CSS 4, react-markdown, remark-gfm, gray-matter, tsx, ESLint 9" width="100%" />
+<img src="docs/assets/stack.svg" alt="Stack: Next.js 16, React 19, TypeScript 6, Tailwind CSS 4, unified, remark-gfm, gray-matter, tsx, ESLint 9" width="100%" />
 
 </div>
 

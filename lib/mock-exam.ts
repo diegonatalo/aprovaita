@@ -1,5 +1,5 @@
 import { EXAM } from "@/lib/exam";
-import type { Area, Origin, Question, Subarea } from "@/types";
+import type { Area, Origin, QuestionMeta, Subarea } from "@/types";
 
 /** Cotas por (área, subárea) para um simulado. */
 export function quotas(): { area: Area; subarea?: Subarea; amount: number }[] {
@@ -23,7 +23,7 @@ export type Gap = {
 };
 
 /** Quantas questões faltam no banco para montar um simulado completo. */
-export function gaps(bank: Question[], origin: Origin): Gap[] {
+export function gaps(bank: QuestionMeta[], origin: Origin): Gap[] {
   return quotas()
     .map((c) => ({
       area: c.area,
@@ -50,16 +50,16 @@ function shuffle<T>(list: T[], rand: () => number = Math.random): T[] {
  * Sem `parcial`, lança erro se faltar banco. Com `parcial`, usa o que existir em cada cota
  * (simulado reduzido: a nota dele não é comparável com o corte da prova real).
  */
-export function buildMockExam(
-  bank: Question[],
+export function buildMockExam<Q extends QuestionMeta>(
+  bank: Q[],
   origin: Origin,
   options: { avoid?: Set<string>; partial?: boolean; rand?: () => number } = {},
-): Question[] {
+): Q[] {
   const { avoid = new Set<string>(), partial = false, rand = Math.random } = options;
   if (!partial && gaps(bank, origin).length) {
     throw new Error("Banco insuficiente para montar o simulado.");
   }
-  const chosen: Question[] = [];
+  const chosen: Q[] = [];
   for (const c of quotas()) {
     const candidates = bank.filter(
       (q) => q.origin === origin && q.area === c.area && (!c.subarea || q.subarea === c.subarea),

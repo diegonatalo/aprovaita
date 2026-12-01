@@ -7,7 +7,7 @@ import { grade } from "@/lib/grading";
 import { formatScore, formatTime } from "@/lib/format";
 import type { TopicInfo } from "@/lib/bank";
 import type { Attempt } from "@/lib/progress";
-import type { Area, Question } from "@/types";
+import type { Area, RenderedQuestion } from "@/types";
 
 const Bar = ({ correct, total }: { correct: number; total: number }) => {
   const pct = total ? (correct / total) * 100 : 0;
@@ -30,7 +30,7 @@ export const Result = ({
   onBack,
 }: {
   attempt: Attempt;
-  bank: Record<string, Question>;
+  bank: Record<string, RenderedQuestion>;
   info: Record<string, TopicInfo>;
   onBack: () => void;
 }) => {
