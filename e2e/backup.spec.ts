@@ -10,7 +10,7 @@ test("exporta o progresso e importa em outro navegador", async ({ page, browser 
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Exportar JSON" }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^progresso-concurso-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^aprovaita-progresso-\d{4}-\d{2}-\d{2}\.json$/);
   const file = testInfo.outputPath(download.suggestedFilename());
   await download.saveAs(file);
 
@@ -101,7 +101,7 @@ test("progresso de outra versão: avisa, guarda até a pessoa baixar e descartar
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Baixar cópia" }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^progresso-nao-lido-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^aprovaita-progresso-nao-lido-\d{4}-\d{2}-\d{2}\.json$/);
   const saved = await download.path();
   expect(readFileSync(saved, "utf8")).toBe(old);
 

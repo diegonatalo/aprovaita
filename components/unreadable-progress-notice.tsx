@@ -14,7 +14,7 @@ export const UnreadableProgressNotice = () => {
     const blob = new Blob([text ?? ""], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `progresso-nao-lido-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `aprovaita-progresso-nao-lido-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   }

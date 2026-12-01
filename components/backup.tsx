@@ -11,7 +11,7 @@ export const Backup = () => {
     const blob = new Blob([exportProgress()], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `progresso-concurso-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `aprovaita-progresso-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   }

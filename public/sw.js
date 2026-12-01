@@ -6,7 +6,7 @@
 // Offline, só navegações caem na página `/app`; outros recursos falham normalmente.
 // Mude VERSION para descartar caches antigos. Regras testadas em lib/service-worker.test.ts.
 const VERSION = "v4";
-const CACHE = `aprova-ita-${VERSION}`;
+const CACHE = `aprovaita-${VERSION}`;
 const MAX_ENTRIES = 80;
 const OFFLINE_FALLBACK = "/app";
 const STATIC_FILES = ["/icon.svg", "/manifest.webmanifest", "/app/questoes"];

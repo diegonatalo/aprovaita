@@ -32,6 +32,16 @@ describe("Backup", () => {
     expect(topics()).toEqual({ "x/y": "seen", "x/z": "mastered" });
   });
 
+  it("aceita backups antigos pelo conteúdo, qualquer que seja o nome do arquivo", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<Backup />);
+    const json = backupJson({ ...EMPTY_PROGRESS, topics: { "x/y": "seen" } });
+    choose(new File([json], "progresso-concurso-2026-03-01.json", { type: "application/json" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Progresso importado.");
+    expect(topics()).toEqual({ "x/y": "seen" });
+  });
+
   it("cancelar mantém o progresso atual", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(false);
     render(<Backup />);
