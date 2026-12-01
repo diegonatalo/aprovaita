@@ -146,7 +146,7 @@ Usa [Vitest](https://vitest.dev). Os testes cobrem o banco de questões (estrutu
 
 Para reexecutar ao salvar: `pnpm test:watch`.
 
-Os testes de ponta a ponta (Playwright, em `e2e/`) abrem o app no Chromium e percorrem os fluxos inteiros: marcar um tópico como visto, corrigir um quiz e ver o erro no caderno, retomar um simulado depois de recarregar, exportar e importar o progresso, e abrir as páginas sem erros.
+Os testes de ponta a ponta (Playwright, em `e2e/`) abrem o app no Chromium e percorrem os fluxos inteiros: marcar um tópico como visto, corrigir um quiz e ver o erro no caderno, retomar um simulado depois de recarregar, a mesma prova aberta em duas abas, exportar e importar o progresso (com confirmação), o aviso de progresso de outra versão, e abrir as páginas sem erros.
 
 ```bash
 pnpm exec playwright install chromium   # só na primeira vez
@@ -188,7 +188,11 @@ Não há conta nem servidor. Seu progresso, os simulados e o caderno de erros fi
 
 Para trocar de aparelho ou não perder nada ao limpar o navegador, use **Progresso → Backup**:
 exporte um arquivo JSON e importe no outro lugar. O arquivo diz que é do Aprovaita: um backup de outro app,
-de outra versão ou com dado quebrado é recusado, e o seu progresso fica como está.
+de outra versão ou com dado quebrado é recusado, e o seu progresso fica como está. Antes de importar, o app
+mostra o que será substituído e pede confirmação.
+
+Se o navegador tiver progresso salvo por outra versão do app, ele não é migrado nem apagado em silêncio: um aviso
+oferece baixar uma cópia, e o dado só some quando você o descarta.
 
 ### 🧠 Como funciona
 

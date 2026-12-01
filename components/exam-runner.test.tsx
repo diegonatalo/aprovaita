@@ -38,7 +38,7 @@ afterEach(() => vi.useRealTimers());
 
 describe("ExamRunner", () => {
   it("responde, navega e grava o andamento a cada ação", async () => {
-    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} />);
+    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
     expect(screen.getByText("Enunciado q1")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
 
@@ -52,7 +52,7 @@ describe("ExamRunner", () => {
   });
 
   it("marca para revisar e limpa a resposta", async () => {
-    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} />);
+    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "Revisar depois" }));
     expect(screen.getByRole("button", { name: "Marcada para revisar" })).toHaveAttribute("aria-pressed", "true");
     expect(stored()?.flagged).toEqual(["q1"]);
@@ -63,14 +63,14 @@ describe("ExamRunner", () => {
   });
 
   it("retoma de onde parou", () => {
-    render(<ExamRunner initial={session({ current: 2, answers: { q1: 0 } })} bank={bank} onFinished={vi.fn()} />);
+    render(<ExamRunner initial={session({ current: 2, answers: { q1: 0 } })} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
     expect(screen.getByText("Enunciado q3")).toBeInTheDocument();
     expect(screen.getByText(/1\/3 respondidas/)).toBeInTheDocument();
   });
 
   it("finalizar pede confirmação, avisa as em branco e entrega a nota", async () => {
     const onFinished = vi.fn();
-    render(<ExamRunner initial={session({ answers: { q1: 0, q2: 3 } })} bank={bank} onFinished={onFinished} />);
+    render(<ExamRunner initial={session({ answers: { q1: 0, q2: 3 } })} bank={bank} onFinished={onFinished} onExit={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "Finalizar" }));
     expect(screen.getByRole("alertdialog", { name: "Confirmar finalização" })).toHaveTextContent("1 questão(ões) em branco.");
 
@@ -86,7 +86,7 @@ describe("ExamRunner", () => {
   });
 
   it("pausar esconde a questão até continuar", async () => {
-    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} />);
+    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: /Pausar/ }));
     expect(screen.getByText("Prova pausada")).toBeInTheDocument();
     expect(screen.queryByText("Enunciado q1")).toBeNull();
@@ -98,11 +98,75 @@ describe("ExamRunner", () => {
   it("quando o tempo acaba, finaliza sozinho", () => {
     vi.useFakeTimers();
     const onFinished = vi.fn();
-    render(<ExamRunner initial={session({ remainingSeconds: 2 })} bank={bank} onFinished={onFinished} />);
+    render(<ExamRunner initial={session({ remainingSeconds: 2 })} bank={bank} onFinished={onFinished} onExit={vi.fn()} />);
     act(() => {
       vi.advanceTimersByTime(3000);
     });
     expect(onFinished).toHaveBeenCalledTimes(1);
     expect(onFinished.mock.calls[0][0]).toMatchObject({ seconds: 600, correct: 0 });
+  });
+
+  it("a confirmação recebe o foco, prende o Tab e fecha com Esc devolvendo o foco", async () => {
+    const user = userEvent.setup();
+    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
+    const finishButton = screen.getByRole("button", { name: "Finalizar" });
+    await user.click(finishButton);
+    const back = screen.getByRole("button", { name: "Voltar à prova" });
+    const confirm = screen.getByRole("button", { name: "Sim, finalizar" });
+    expect(back).toHaveFocus();
+
+    await user.tab();
+    expect(confirm).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(back).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(confirm).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(finishButton).toHaveFocus();
+  });
+
+  it("outra aba finalizou a prova: avisa, para de gravar e não grava outra tentativa", async () => {
+    const onFinished = vi.fn();
+    const onExit = vi.fn();
+    render(<ExamRunner initial={session()} bank={bank} onFinished={onFinished} onExit={onExit} />);
+    expect(stored()).not.toBeNull();
+
+    // A outra aba finalizou: a sessão sumiu do storage, e o navegador avisa esta aba.
+    act(() => {
+      localStorage.removeItem(SESSION_KEY);
+      window.dispatchEvent(new StorageEvent("storage", { key: SESSION_KEY }));
+    });
+    expect(screen.getByRole("heading", { name: "Prova encerrada em outra aba" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Finalizar" })).toBeNull();
+    expect(stored()).toBeNull();
+    expect(localStorage.getItem("aprovaita:progress:v1")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Voltar aos simulados" }));
+    expect(onExit).toHaveBeenCalled();
+    expect(onFinished).not.toHaveBeenCalled();
+  });
+
+  it("sem o evento, finalizar confere o storage e não duplica a tentativa", async () => {
+    const onFinished = vi.fn();
+    render(<ExamRunner initial={session()} bank={bank} onFinished={onFinished} onExit={vi.fn()} />);
+    // Outra prova começou em outra aba (startedAt diferente) e o evento ainda não chegou.
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session({ startedAt: "2026-03-02T10:00:00.000Z" })));
+    await userEvent.click(screen.getByRole("button", { name: "Finalizar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sim, finalizar" }));
+    expect(onFinished).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "Prova encerrada em outra aba" })).toBeInTheDocument();
+    expect(stored()?.startedAt).toBe("2026-03-02T10:00:00.000Z");
+  });
+
+  it("o cronômetro não ressuscita a sessão apagada por outra aba", () => {
+    vi.useFakeTimers();
+    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
+    localStorage.removeItem(SESSION_KEY);
+    act(() => {
+      vi.advanceTimersByTime(6000);
+    });
+    expect(stored()).toBeNull();
   });
 });

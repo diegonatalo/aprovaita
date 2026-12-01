@@ -7,7 +7,7 @@ import { AREA_NAMES, SUBAREA_NAMES, EXAM } from "@/lib/exam";
 import { formatDate, formatScore, formatTime } from "@/lib/format";
 import { durationSeconds, gaps, buildMockExam } from "@/lib/mock-exam";
 import { useProgress } from "@/hooks/use-progress";
-import { clearExamSession, saveExamSession, useExamSession } from "@/hooks/use-exam-session";
+import { clearExamSession, saveExamSession, useStoredExamSession } from "@/hooks/use-exam-session";
 import { type ExamSession, type Attempt } from "@/lib/progress";
 import type { TopicInfo } from "@/lib/bank";
 import type { Origin, Question } from "@/types";
@@ -29,8 +29,10 @@ export const MockExamApp = ({
 }) => {
   const [screen, setScreen] = useState<Screen>({ kind: "home" });
   const progress = useProgress();
-  const examSession = useExamSession();
+  const { session: examSession, invalid: invalidSession } = useStoredExamSession();
   const bank = useMemo(() => Object.fromEntries(questions.map((q) => [q.id, q])), [questions]);
+  // Uma prova cujas questões saíram todas do banco (atualização do conteúdo) não dá para retomar.
+  const resumable = !!examSession && examSession.order.some((id) => bank[id]);
 
   function start(which: "A" | "B") {
     const origin = ORIGIN[which];
@@ -61,6 +63,7 @@ export const MockExamApp = ({
         initial={screen.initial}
         bank={bank}
         onFinished={(attempt) => setScreen({ kind: "result", attempt })}
+        onExit={() => setScreen({ kind: "home" })}
       />
     );
   }
@@ -78,16 +81,36 @@ export const MockExamApp = ({
         </p>
       </header>
 
+      {invalidSession && (
+        <section className="space-y-3 rounded-2xl border-2 border-warning bg-card p-5">
+          <h2 className="font-bold">Prova em andamento ilegível</h2>
+          <p className="text-sm text-muted">
+            Há uma prova salva neste navegador que não pôde ser lida (formato inesperado ou dado danificado) e não
+            dá para retomá-la. Descarte-a para começar outra.
+          </p>
+          <button onClick={clearExamSession} className="btn btn-primary">
+            Descartar a prova ilegível
+          </button>
+        </section>
+      )}
+
       {examSession && (
         <section className="space-y-3 rounded-2xl border-2 border-accent bg-accent-soft p-5">
           <h2 className="font-bold">Prova em andamento</h2>
           <p className="text-sm text-muted">
             Simulado {examSession.mockExam} · restam {formatTime(examSession.remainingSeconds)} · {Object.values(examSession.answers).filter((r) => r != null).length}/{examSession.order.length} respondidas
           </p>
+          {!resumable && (
+            <p className="text-sm text-warning">
+              As questões desta prova não existem mais no banco atual, então ela não pode ser retomada.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => setScreen({ kind: "exam", initial: examSession })} className="btn btn-primary">
-              Retomar
-            </button>
+            {resumable && (
+              <button onClick={() => setScreen({ kind: "exam", initial: examSession })} className="btn btn-primary">
+                Retomar
+              </button>
+            )}
             <button
               onClick={() => {
                 if (window.confirm("Descartar a prova em andamento? Ela não será corrigida.")) clearExamSession();
@@ -126,7 +149,7 @@ export const MockExamApp = ({
               )}
               <button
                 onClick={() => start(which)}
-                disabled={reduced === 0 || !!examSession}
+                disabled={reduced === 0 || !!examSession || invalidSession}
                 className="btn btn-primary"
               >
                 {missing.length === 0

@@ -55,3 +55,49 @@ test("um simulado em andamento sobrevive a recarregar a página", async ({ page 
   await page.getByRole("button", { name: "Sim, finalizar" }).click();
   await expect(page.getByRole("heading", { name: /^Resultado — Simulado A/ })).toBeVisible();
 });
+
+test("a confirmação de finalizar recebe o foco e fecha com Esc", async ({ page }) => {
+  await page.goto("/app/simulado");
+  await page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Simulado A — questões autorais" }) })
+    .getByRole("button", { name: /^Iniciar/ })
+    .click();
+  const finish = page.getByRole("button", { name: "Finalizar" });
+  await finish.click();
+  await expect(page.getByRole("alertdialog", { name: "Confirmar finalização" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Voltar à prova" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Sim, finalizar" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(finish).toBeFocused();
+});
+
+test("a mesma prova em duas abas grava uma tentativa só", async ({ page, context }) => {
+  await page.goto("/app/simulado");
+  await page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Simulado A — questões autorais" }) })
+    .getByRole("button", { name: /^Iniciar/ })
+    .click();
+  await expect(page.getByRole("button", { name: "Finalizar" })).toBeVisible();
+
+  const other = await context.newPage();
+  await other.goto("/app/simulado");
+  await other.getByRole("button", { name: "Retomar" }).click();
+  await expect(other.getByRole("button", { name: "Finalizar" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Finalizar" }).click();
+  await page.getByRole("button", { name: "Sim, finalizar" }).click();
+  await expect(page.getByRole("heading", { name: /^Resultado — Simulado A/ })).toBeVisible();
+
+  await expect(other.getByRole("heading", { name: "Prova encerrada em outra aba" })).toBeVisible();
+  await other.getByRole("button", { name: "Voltar aos simulados" }).click();
+  await expect(other.getByRole("heading", { name: "Prova em andamento" })).toHaveCount(0);
+  await expect(other.getByRole("button", { name: "Ver" })).toHaveCount(1);
+
+  await other.reload();
+  await expect(other.getByRole("button", { name: "Ver" })).toHaveCount(1);
+  await other.close();
+});

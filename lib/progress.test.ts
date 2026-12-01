@@ -3,10 +3,12 @@ import {
   EMPTY_PROGRESS,
   SCHEMA_VERSION,
   backupJson,
+  isCurrentProgressText,
   type Progress,
   parseBackup,
   parseExamSession,
   parseProgress,
+  progressSummary,
   topicKey,
   withMistakes,
   withQuiz,
@@ -25,9 +27,59 @@ describe("parseProgress", () => {
 });
 
 describe("parseExamSession", () => {
-  it("exige a ordem das questões", () => {
-    expect(parseExamSession({ mockExam: "A" })).toBeNull();
-    expect(parseExamSession({ mockExam: "A", order: ["q1"] })).toMatchObject({ order: ["q1"] });
+  const valid = {
+    mockExam: "A",
+    startedAt: "2026-03-01T10:00:00.000Z",
+    order: ["q1", "q2"],
+    answers: { q1: 0, q2: null },
+    flagged: ["q2"],
+    remainingSeconds: 300,
+    durationSeconds: 600,
+    current: 1,
+  };
+
+  it("aceita uma sessão completa", () => {
+    expect(parseExamSession(valid)).toEqual(valid);
+  });
+
+  it("recusa sessão com campo faltando ou de tipo errado", () => {
+    expect(parseExamSession(null)).toBeNull();
+    expect(parseExamSession({ mockExam: "A", order: ["q1"] })).toBeNull();
+    expect(parseExamSession({ ...valid, answers: undefined })).toBeNull();
+    expect(parseExamSession({ ...valid, mockExam: "C" })).toBeNull();
+    expect(parseExamSession({ ...valid, order: [] })).toBeNull();
+    expect(parseExamSession({ ...valid, answers: { q1: "a" } })).toBeNull();
+    expect(parseExamSession({ ...valid, flagged: "q2" })).toBeNull();
+    expect(parseExamSession({ ...valid, remainingSeconds: "300" })).toBeNull();
+    expect(parseExamSession({ ...valid, durationSeconds: 0 })).toBeNull();
+    expect(parseExamSession({ ...valid, current: 1.5 })).toBeNull();
+  });
+
+  it("não carrega campos estranhos", () => {
+    expect(parseExamSession({ ...valid, extra: 1 })).not.toHaveProperty("extra");
+  });
+});
+
+describe("isCurrentProgressText", () => {
+  it("reconhece só o formato atual", () => {
+    expect(isCurrentProgressText(JSON.stringify(EMPTY_PROGRESS))).toBe(true);
+    expect(isCurrentProgressText(JSON.stringify({ version: 1 }))).toBe(false);
+    expect(isCurrentProgressText("{quebrado")).toBe(false);
+  });
+});
+
+describe("progressSummary", () => {
+  it("resume o que o progresso tem", () => {
+    const p: Progress = {
+      ...EMPTY_PROGRESS,
+      topics: { "a/b": "seen", "a/c": "mastered", "a/d": "unseen" },
+      quizzes: { "a/b": { A: { correct: 1, total: 2, data: "x" }, B: { correct: 1, total: 2, data: "x" } } },
+      mistakes: ["q1"],
+    };
+    expect(progressSummary(p)).toBe("2 tópicos estudados, 2 questionários, 0 simulados, 1 questão no caderno de erros");
+    expect(progressSummary(EMPTY_PROGRESS)).toBe(
+      "0 tópicos estudados, 0 questionários, 0 simulados, 0 questões no caderno de erros",
+    );
   });
 });
 

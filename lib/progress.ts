@@ -59,6 +59,16 @@ type Loose = Record<string, unknown>;
 
 const isObject = (v: unknown): v is Loose => !!v && typeof v === "object" && !Array.isArray(v);
 
+/** O texto salvo está no formato atual? Fora dele, o progresso é descartado, mas não sem aviso. */
+export const isCurrentProgressText = (text: string): boolean => {
+  try {
+    const raw: unknown = JSON.parse(text);
+    return isObject(raw) && raw.version === SCHEMA_VERSION;
+  } catch {
+    return false;
+  }
+};
+
 export function parseProgress(raw: unknown): Progress {
   if (!isObject(raw) || raw.version !== SCHEMA_VERSION) return EMPTY_PROGRESS;
   return {
@@ -70,9 +80,35 @@ export function parseProgress(raw: unknown): Progress {
   };
 }
 
+/** Lê a prova em andamento; qualquer campo fora do formato invalida a sessão inteira. */
 export function parseExamSession(raw: unknown): ExamSession | null {
-  if (!isObject(raw) || !Array.isArray(raw.order)) return null;
-  return raw as unknown as ExamSession;
+  if (!isObject(raw)) return null;
+  const { mockExam, startedAt, order, answers, flagged, remainingSeconds, durationSeconds, current } = raw;
+  const valid =
+    (mockExam === "A" || mockExam === "B") &&
+    typeof startedAt === "string" &&
+    isStringList(order) &&
+    order.length > 0 &&
+    isObject(answers) &&
+    Object.values(answers).every((answer) => answer === null || isNumber(answer)) &&
+    isStringList(flagged) &&
+    isNumber(remainingSeconds) &&
+    remainingSeconds >= 0 &&
+    isNumber(durationSeconds) &&
+    durationSeconds > 0 &&
+    Number.isInteger(current) &&
+    (current as number) >= 0;
+  if (!valid) return null;
+  return {
+    mockExam,
+    startedAt,
+    order,
+    answers: answers as ExamSession["answers"],
+    flagged,
+    remainingSeconds,
+    durationSeconds,
+    current: current as number,
+  };
 }
 
 export const topicKey = (area: string, slug: string) => `${area}/${slug}`;
@@ -185,3 +221,16 @@ export function parseBackup(text: string): { ok: true; progress: Progress } | { 
     },
   };
 }
+
+/** Resumo do progresso para a confirmação de importar ("3 tópicos estudados, 1 simulado..."). */
+export const progressSummary = (p: Progress): string => {
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const topics = Object.values(p.topics).filter((status) => status !== "unseen").length;
+  const quizzes = Object.values(p.quizzes).reduce((sum, q) => sum + (q.A ? 1 : 0) + (q.B ? 1 : 0), 0);
+  return [
+    plural(topics, "tópico estudado", "tópicos estudados"),
+    plural(quizzes, "questionário", "questionários"),
+    plural(p.attempts.length, "simulado", "simulados"),
+    plural(p.mistakes.length, "questão no caderno de erros", "questões no caderno de erros"),
+  ].join(", ");
+};

@@ -1,0 +1,66 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearProgress, exportProgress, setTopicStatus } from "@/hooks/use-progress";
+import { backupJson, EMPTY_PROGRESS } from "@/lib/progress";
+import { Backup } from "./backup";
+
+const backupFile = () =>
+  new File([backupJson({ ...EMPTY_PROGRESS, topics: { "x/y": "seen", "x/z": "mastered" } })], "backup.json", {
+    type: "application/json",
+  });
+
+const input = () => screen.getByLabelText("Importar JSON (substitui o atual)") as HTMLInputElement;
+const choose = (file: File) => fireEvent.change(input(), { target: { files: [file] } });
+const topics = () => JSON.parse(exportProgress()).topics;
+
+beforeEach(() => {
+  localStorage.clear();
+  clearProgress();
+  setTopicStatus("a/b", "seen");
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe("Backup", () => {
+  it("pede confirmação dizendo o que será substituído e importa", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<Backup />);
+    choose(backupFile());
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Progresso importado.");
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("(1 tópico estudado,"));
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("(2 tópicos estudados,"));
+    expect(topics()).toEqual({ "x/y": "seen", "x/z": "mastered" });
+  });
+
+  it("cancelar mantém o progresso atual", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<Backup />);
+    choose(backupFile());
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Importação cancelada.");
+    expect(topics()).toEqual({ "a/b": "seen" });
+  });
+
+  it("arquivo inválido é recusado sem perguntar", async () => {
+    const confirm = vi.spyOn(window, "confirm");
+    render(<Backup />);
+    choose(new File(["{quebrado"], "x.json", { type: "application/json" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("JSON inválido.");
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("limpa a escolha, para aceitar o mesmo arquivo de novo", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<Backup />);
+    const el = input();
+    const clear = vi.spyOn(el, "value", "set");
+    choose(backupFile());
+    await waitFor(() => expect(clear).toHaveBeenCalledWith(""));
+  });
+
+  it("o rótulo do arquivo mostra o foco do teclado", () => {
+    render(<Backup />);
+    expect(input().closest("label")).toHaveClass("has-[:focus-visible]:ring-2");
+  });
+});
