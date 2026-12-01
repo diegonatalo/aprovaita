@@ -21,7 +21,11 @@ export type Grading = {
   byTopic: Record<string, Performance>; // "area/slug"
 };
 
-export function grade(questions: Question[], answers: Answers): Grading {
+/** Só usa id, área, tópico e gabarito: serve para a questão crua ou já renderizada. */
+export function grade(
+  questions: Pick<Question, "id" | "area" | "topicSlug" | "answerKey">[],
+  answers: Answers,
+): Grading {
   const byArea: Record<string, Performance> = {};
   const byTopic: Record<string, Performance> = {};
   let correct = 0;

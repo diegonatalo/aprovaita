@@ -1,7 +1,7 @@
 "use client";
 
-import { Markdown } from "./markdown";
-import type { Question } from "@/types";
+import { RichText } from "./rich-text";
+import type { RenderedQuestion } from "@/types";
 
 const LETTERS = ["A", "B", "C", "D", "E"] as const;
 
@@ -14,7 +14,7 @@ export const QuestionView = ({
   reveal,
   showStatus = true,
 }: {
-  question: Question;
+  question: RenderedQuestion;
   number: number;
   choice: number | null;
   onChoose?: (i: number) => void;
@@ -32,9 +32,9 @@ export const QuestionView = ({
           ? `${question.source.agency} ${question.source.year}, ${question.source.position}, nº ${question.source.number}`
           : "Questão autoral"}
       </legend>
-      <Markdown className="clear-both mb-4 leading-relaxed">{question.statement}</Markdown>
+      <RichText className="clear-both mb-4 leading-relaxed" html={question.statementHtml} />
       <div className="space-y-2.5">
-        {question.choices.map((alt, i) => {
+        {question.choicesHtml.map((alt, i) => {
           const correctChoice = reveal && i === question.answerKey;
           const wrongChoice = reveal && choice === i && i !== question.answerKey;
           const flagged = choice === i;
@@ -73,7 +73,7 @@ export const QuestionView = ({
               >
                 {LETTERS[i]}
               </span>
-              <Markdown inline className="pt-0.5">{alt}</Markdown>
+              <RichText inline className="pt-0.5" html={alt} />
             </label>
           );
         })}
@@ -94,7 +94,7 @@ export const QuestionView = ({
           {question.origin === "exam" && question.source && (
             <p className="mt-1 text-xs text-muted">Fonte do gabarito: {question.source.answerKeySource} (preliminar; alterações pós-recurso não conferidas)</p>
           )}
-          <Markdown className="mt-1.5 text-muted">{question.explanation}</Markdown>
+          <RichText className="mt-1.5 text-muted" html={question.explanationHtml} />
         </div>
       )}
     </fieldset>

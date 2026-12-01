@@ -1,14 +1,15 @@
 // Service worker: deixa o site usável offline depois da 1ª visita.
-// Guarda só páginas (navegações) e arquivos estáticos do app; nunca respostas RSC (`?_rsc`,
+// Guarda só páginas (navegações), arquivos estáticos e o banco de questões
+// (`/app/questoes`, que simulado e revisão baixam à parte); nunca respostas RSC (`?_rsc`,
 // cabeçalho `RSC` ou `Next-Router-*`), que mudam a cada navegação e encheriam o cache.
 // Estratégias: `/_next/static/` (imutável) vem do cache primeiro; o resto, rede primeiro.
 // Offline, só navegações caem na página `/app`; outros recursos falham normalmente.
 // Mude VERSION para descartar caches antigos. Regras testadas em lib/service-worker.test.ts.
 const VERSION = "v4";
-const CACHE = `aprova-ita-${VERSION}`;
+const CACHE = `aprovaita-${VERSION}`;
 const MAX_ENTRIES = 80;
 const OFFLINE_FALLBACK = "/app";
-const STATIC_FILES = ["/icon.svg", "/manifest.webmanifest"];
+const STATIC_FILES = ["/icon.svg", "/manifest.webmanifest", "/app/questoes"];
 
 function isRscRequest(request) {
   const url = new URL(request.url);

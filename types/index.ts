@@ -41,3 +41,13 @@ export type Topic = {
   authored: Question[];
   exam: Question[];
 };
+
+/** Questão com o Markdown já convertido em HTML no servidor (o cliente não leva o parser). */
+export type RenderedQuestion = Omit<Question, "statement" | "choices" | "explanation"> & {
+  statementHtml: string;
+  choicesHtml: string[];
+  explanationHtml: string;
+};
+
+/** O mínimo para contar e sortear questões, sem o texto. */
+export type QuestionMeta = Pick<Question, "id" | "area" | "subarea" | "topicSlug" | "origin">;

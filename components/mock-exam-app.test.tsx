@@ -1,22 +1,25 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetBankForTests } from "@/hooks/use-bank";
 import type { ExamSession } from "@/lib/progress";
-import type { Question } from "@/types";
+import type { RenderedQuestion } from "@/types";
 import { MockExamApp } from "./mock-exam-app";
 
 const SESSION_KEY = "aprovaita:exam-session:v1";
 
-const questions: Question[] = ["q1", "q2"].map((id) => ({
+const questions: RenderedQuestion[] = ["q1", "q2"].map((id) => ({
   id,
   area: "portugues",
   topicSlug: "crase",
   origin: "authored",
-  statement: `Enunciado ${id}`,
-  choices: [`${id}-a`, `${id}-b`, `${id}-c`, `${id}-d`, `${id}-e`],
+  statementHtml: `<p>Enunciado ${id}</p>`,
+  choicesHtml: [`${id}-a`, `${id}-b`, `${id}-c`, `${id}-d`, `${id}-e`],
   answerKey: 0,
-  explanation: "",
+  explanationHtml: "",
 }));
+const index = questions.map(({ id, area, topicSlug, origin }) => ({ id, area, topicSlug, origin }));
+const fetchBank = vi.fn<typeof fetch>();
 
 const session = (over: Partial<ExamSession> = {}): ExamSession => ({
   mockExam: "A",
@@ -32,20 +35,45 @@ const session = (over: Partial<ExamSession> = {}): ExamSession => ({
 
 const store = (value: unknown) => localStorage.setItem(SESSION_KEY, JSON.stringify(value));
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  resetBankForTests();
+  fetchBank.mockReset().mockImplementation(async () => Response.json(questions));
+  vi.stubGlobal("fetch", fetchBank);
+});
+afterEach(() => vi.unstubAllGlobals());
 
 describe("MockExamApp", () => {
-  it("mostra a prova em andamento válida para retomar", () => {
+  it("mostra a prova em andamento válida para retomar", async () => {
     store(session());
-    render(<MockExamApp questions={questions} info={{}} />);
+    render(<MockExamApp index={index} info={{}} />);
     expect(screen.getByRole("heading", { name: "Prova em andamento" })).toBeInTheDocument();
     expect(screen.getByText(/1\/2 respondidas/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Retomar" })).toBeInTheDocument();
+    // Retomar espera os textos das questões, que chegam depois da página.
+    expect(screen.getByRole("button", { name: "Retomar" })).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent("Carregando as questões");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Retomar" })).toBeEnabled());
+    expect(fetchBank).toHaveBeenCalledWith("/app/questoes");
+
+    await userEvent.click(screen.getByRole("button", { name: "Retomar" }));
+    expect(screen.getByText("Enunciado q1")).toBeInTheDocument();
+  });
+
+  it("sem conseguir baixar as questões, avisa e tenta de novo", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchBank.mockRejectedValueOnce(new TypeError("offline"));
+    render(<MockExamApp index={index} info={{}} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível carregar as questões");
+    expect(screen.getAllByRole("button", { name: /^Iniciar/ })[0]).toBeDisabled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    await waitFor(() => expect(screen.getAllByRole("button", { name: /^Iniciar/ })[0]).toBeEnabled());
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("sessão salva fora do formato não derruba a tela: avisa e deixa descartar", async () => {
     store({ ...session(), answers: undefined });
-    render(<MockExamApp questions={questions} info={{}} />);
+    render(<MockExamApp index={index} info={{}} />);
     expect(screen.getByRole("heading", { name: "Prova em andamento ilegível" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retomar" })).toBeNull();
     expect(screen.getAllByRole("button", { name: /^Iniciar/ })[0]).toBeDisabled();
@@ -57,7 +85,7 @@ describe("MockExamApp", () => {
 
   it("prova cujas questões saíram do banco não pode ser retomada", () => {
     store(session({ order: ["sumiu-1", "sumiu-2"] }));
-    render(<MockExamApp questions={questions} info={{}} />);
+    render(<MockExamApp index={index} info={{}} />);
     expect(screen.getByText(/não existem mais no banco atual/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retomar" })).toBeNull();
     expect(screen.getByRole("button", { name: "Descartar" })).toBeInTheDocument();
@@ -65,7 +93,7 @@ describe("MockExamApp", () => {
 
   it("a prova finalizada em outra aba some desta", () => {
     store(session());
-    render(<MockExamApp questions={questions} info={{}} />);
+    render(<MockExamApp index={index} info={{}} />);
     act(() => {
       localStorage.removeItem(SESSION_KEY);
       window.dispatchEvent(new StorageEvent("storage", { key: SESSION_KEY }));

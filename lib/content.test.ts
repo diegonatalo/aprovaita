@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadBank } from "@/lib/bank";
 import { AREAS, areaTopics, findTopic, listTopics } from "@/lib/content";
 import { hasDuplicateChoices, KNOWN_DUPLICATE_CHOICES } from "@/lib/content-exceptions";
@@ -48,6 +48,11 @@ describe("conteúdo do banco", () => {
     }
   });
 
+  it("lê content/ uma vez só fora do next dev", () => {
+    expect(listTopics()).toBe(topics);
+    expect(areaTopics(topics[0].area)[0]).toBe(topics.find((t) => t.area === topics[0].area));
+  });
+
   it("cada questão pertence ao tópico em que está", () => {
     for (const topic of topics) {
       for (const q of [...topic.authored, ...topic.exam]) {
@@ -55,5 +60,16 @@ describe("conteúdo do banco", () => {
         expect(q.area, q.id).toBe(topic.area);
       }
     }
+  });
+});
+
+describe("listTopics em next dev", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("relê content/ a cada chamada, para a edição aparecer sem reiniciar", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const first = listTopics();
+    expect(listTopics()).not.toBe(first);
+    expect(listTopics()).toEqual(first);
   });
 });

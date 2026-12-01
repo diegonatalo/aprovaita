@@ -1,20 +1,26 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetBankForTests } from "@/hooks/use-bank";
 import type { TopicInfo } from "@/lib/bank";
 import { recordMistakes } from "@/hooks/use-progress";
-import type { Question } from "@/types";
+import type { RenderedQuestion } from "@/types";
 import { ReviewApp } from "./review-app";
 
-const question = (id: string, area: Question["area"], topicSlug: string, answerKey: Question["answerKey"]): Question => ({
+const question = (
+  id: string,
+  area: RenderedQuestion["area"],
+  topicSlug: string,
+  answerKey: RenderedQuestion["answerKey"],
+): RenderedQuestion => ({
   id,
   area,
   topicSlug,
   origin: "authored",
-  statement: `Enunciado ${id}`,
-  choices: [`${id}-a`, `${id}-b`, `${id}-c`, `${id}-d`, `${id}-e`],
+  statementHtml: `<p>Enunciado ${id}</p>`,
+  choicesHtml: [`${id}-a`, `${id}-b`, `${id}-c`, `${id}-d`, `${id}-e`],
   answerKey,
-  explanation: "",
+  explanationHtml: "",
 });
 
 const questions = [
@@ -31,21 +37,36 @@ const info: Record<string, TopicInfo> = {
 
 const begin = () => userEvent.click(screen.getByRole("button", { name: /Refazer só os erros/ }));
 
+// Abre a revisão e espera os textos das questões, que chegam depois da página.
+const open = async () => {
+  render(<ReviewApp info={info} />);
+  await screen.findByLabelText("Área");
+};
+
 beforeEach(() => {
+  resetBankForTests();
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(questions)));
   localStorage.clear();
   recordMistakes(["p1", "p2", "m1"], []);
 });
+afterEach(() => vi.unstubAllGlobals());
 
 describe("ReviewApp", () => {
-  it("lista só as questões do caderno de erros", () => {
-    render(<ReviewApp questions={questions} info={info} />);
+  it("mostra que está carregando antes de as questões chegarem", async () => {
+    render(<ReviewApp info={info} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Carregando as questões");
+    expect(await screen.findByText(/3 questão\(ões\) errada\(s\)/)).toBeInTheDocument();
+  });
+
+  it("lista só as questões do caderno de erros", async () => {
+    await open();
     expect(screen.getByText(/3 questão\(ões\) errada\(s\)/)).toBeInTheDocument();
     expect(screen.queryByText("Enunciado ok")).toBeNull();
     expect(screen.getByRole("button", { name: "Refazer só os erros (3)" })).toBeEnabled();
   });
 
   it("filtra por área e mostra só os tópicos dela", async () => {
-    render(<ReviewApp questions={questions} info={info} />);
+    await open();
     await userEvent.selectOptions(screen.getByLabelText("Área"), "matematica");
     expect(screen.getByRole("button", { name: "Refazer só os erros (1)" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Porcentagem" })).toBeInTheDocument();
@@ -54,13 +75,13 @@ describe("ReviewApp", () => {
 
   it("caderno vazio para o filtro não deixa começar", async () => {
     localStorage.clear();
-    render(<ReviewApp questions={questions} info={info} />);
+    await open();
     expect(screen.getByText("Nada no caderno para este filtro.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Refazer só os erros (0)" })).toBeDisabled();
   });
 
   it("refazer: corrige só com tudo respondido e tira as acertadas do caderno", async () => {
-    render(<ReviewApp questions={questions} info={info} />);
+    await open();
     await userEvent.selectOptions(screen.getByLabelText("Área"), "portugues");
     await begin();
     expect(screen.getByRole("heading", { name: "Refazer erros" })).toBeInTheDocument();

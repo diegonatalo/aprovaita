@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { QuestionView } from "./question-view";
 import { recordQuiz, useProgress } from "@/hooks/use-progress";
-import type { Question } from "@/types";
+import type { RenderedQuestion } from "@/types";
 
 /** Quiz de um tópico (A = autoral, B = banca). Slot B vazio mostra aviso claro. */
 export const QuizCard = ({
@@ -13,7 +13,7 @@ export const QuizCard = ({
 }: {
   topicKey: string; // "area/slug"
   quiz: "A" | "B";
-  questions: Question[];
+  questions: RenderedQuestion[];
 }) => {
   const progress = useProgress();
   const previous = progress.quizzes[topicKey]?.[quiz];

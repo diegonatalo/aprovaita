@@ -13,7 +13,7 @@ import {
   saveExamSession,
 } from "@/hooks/use-exam-session";
 import { type ExamSession, type Attempt } from "@/lib/progress";
-import type { Question } from "@/types";
+import type { RenderedQuestion } from "@/types";
 
 export const ExamRunner = ({
   initial,
@@ -22,7 +22,7 @@ export const ExamRunner = ({
   onExit,
 }: {
   initial: ExamSession;
-  bank: Record<string, Question>;
+  bank: Record<string, RenderedQuestion>;
   onFinished: (t: Attempt) => void;
   /** Volta à tela de simulados quando a prova foi encerrada em outra aba. */
   onExit: () => void;
