@@ -54,7 +54,7 @@ export const FEATURES: Feature[] = [
   {
     icon: "offline",
     title: "Funciona offline",
-    text: "Instale no celular e estude no ônibus ou onde não tiver sinal.",
+    text: "Depois da primeira visita, simulados, caderno de erros, progresso e os tópicos que você já abriu funcionam sem sinal.",
   },
   {
     icon: "backup",
