@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal-page";
 import { PRIVACY_EMAIL, SOURCE_URL } from "@/lib/site";
 
 /** Data da última mudança nos textos (`AAAA-MM-DD`). */
-const UPDATED_AT = "2026-11-20";
+const UPDATED_AT = "2026-12-02";
 
 const linkClass = "font-semibold text-accent underline underline-offset-2";
 
@@ -40,7 +40,7 @@ export const PrivacyPage = () => (
               </p>
               <p>
                 Tudo fica no armazenamento deste navegador (localStorage). Para funcionar sem internet, o app também
-                guarda uma cópia das páginas visitadas no navegador. Nós não temos acesso a nada disso.
+                guarda no navegador uma cópia das telas principais, do banco de questões e das páginas visitadas. Nós não temos acesso a nada disso.
               </p>
             </>
           ),
