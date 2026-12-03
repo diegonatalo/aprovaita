@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { RichText } from "./rich-text";
 import type { RenderedQuestion } from "@/types";
 
@@ -21,7 +22,9 @@ export const QuestionView = ({
   reveal: boolean;
   showStatus?: boolean;
 }) => {
-  const name = `q-${question.id}`;
+  // Prefixo por instância: com `cacheComponents`, a mesma questão pode estar numa tela escondida,
+  // e rádios com o mesmo `name` fora de <form> formam um grupo só no documento inteiro.
+  const name = `${useId()}-q-${question.id}`;
   return (
     <fieldset className="card p-4 sm:p-5">
       <legend className="float-left mb-3 w-full text-xs font-semibold text-muted">

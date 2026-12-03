@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnswerSheet } from "./answer-sheet";
 import { ExamTimer } from "./exam-timer";
 import { QuestionView } from "./question-view";
@@ -27,6 +27,7 @@ export const ExamRunner = ({
   /** Volta à tela de simulados quando a prova foi encerrada em outra aba. */
   onExit: () => void;
 }) => {
+  const confirmTextId = useId();
   const questions = initial.order.map((id) => bank[id]).filter(Boolean);
   const [answers, setAnswers] = useState(initial.answers);
   const [flagged, setFlagged] = useState(initial.flagged);
@@ -210,10 +211,10 @@ export const ExamRunner = ({
             role="alertdialog"
             aria-modal="true"
             aria-label="Confirmar finalização"
-            aria-describedby="confirm-finish-text"
+            aria-describedby={confirmTextId}
             className="w-full max-w-md space-y-3 rounded-2xl border border-warning bg-card p-4 shadow-lg"
           >
-            <p id="confirm-finish-text" className="font-semibold">
+            <p id={confirmTextId} className="font-semibold">
               Finalizar o simulado?{" "}
               {blank > 0 ? `${blank} questão(ões) em branco.` : "Todas respondidas."}
             </p>
