@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Icon, Logo, type IconName } from "@/components/icons";
 import { ThemeButton } from "@/components/nav";
 import { SiteFooter } from "@/components/site-footer";
+import { InPageLink } from "@/components/skip-link";
 import { EXAM_FACTS, FAQ, FEATURES, HERO, PHOTO, SCREENSHOT, STEPS, type FeatureIcon } from "@/lib/landing";
 import { SITE_NAME, SOURCE_URL } from "@/lib/site";
 
@@ -66,7 +67,7 @@ export const LandingPage = () => (
       {/* Mar, sol e onda: a mesma identidade do card de início do app. */}
       <section
         className="relative isolate overflow-hidden bg-gradient-to-br from-[var(--sea-1)] to-[var(--sea-2)] pb-40 text-white"
-        aria-labelledby="titulo"
+        aria-label={HERO.title}
       >
         <span
           aria-hidden="true"
@@ -76,7 +77,7 @@ export const LandingPage = () => (
         <Wave className="-z-10 h-24 text-background" />
         <div className={`${SECTION} flex max-w-5xl flex-col gap-6 pt-14 sm:pt-20`}>
           <p className="text-xs font-bold tracking-[0.16em] text-white/75 uppercase">{HERO.kicker}</p>
-          <h1 id="titulo" className="max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-balance sm:text-6xl">
+          <h1 className="max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-balance sm:text-6xl">
             {HERO.title}
           </h1>
           <p className="max-w-2xl text-lg text-pretty text-white/85">{HERO.subtitle}</p>
@@ -91,9 +92,9 @@ export const LandingPage = () => (
             <Link href="/app" className="btn bg-white text-[#0c3d52] hover:bg-white/90">
               Começar a estudar
             </Link>
-            <a href="#como-funciona" className="btn border border-white/40 text-white hover:bg-white/10">
+            <InPageLink href="#como-funciona" className="btn border border-white/40 text-white hover:bg-white/10">
               Ver como funciona
-            </a>
+            </InPageLink>
           </div>
         </div>
       </section>
@@ -126,7 +127,7 @@ export const LandingPage = () => (
       <section
         id="como-funciona"
         className={`${SECTION} grid scroll-mt-20 items-center gap-12 py-20 md:grid-cols-2`}
-        aria-labelledby="titulo-como"
+        aria-label="Como funciona"
       >
         <div className="relative">
           <span aria-hidden="true" className="absolute -left-4 -top-4 size-24 rounded-full bg-sun opacity-80" />
@@ -140,7 +141,7 @@ export const LandingPage = () => (
           />
         </div>
         <div>
-          <h2 id="titulo-como" className={H2}>
+          <h2 className={H2}>
             Como funciona
           </h2>
           <ol className="mt-6 space-y-6">
@@ -159,9 +160,9 @@ export const LandingPage = () => (
         </div>
       </section>
 
-      <section className="bg-card-2/60 py-20" aria-labelledby="titulo-recursos">
+      <section className="bg-card-2/60 py-20" aria-label="Tudo o que você precisa para a prova">
         <div className={SECTION}>
-          <h2 id="titulo-recursos" className={H2}>
+          <h2 className={H2}>
             Tudo o que você precisa para a prova
           </h2>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -176,9 +177,9 @@ export const LandingPage = () => (
         </div>
       </section>
 
-      <section className={`${SECTION} grid gap-10 py-20 lg:grid-cols-[1fr_1.5fr]`} aria-labelledby="titulo-faq">
+      <section className={`${SECTION} grid gap-10 py-20 lg:grid-cols-[1fr_1.5fr]`} aria-label="Perguntas frequentes">
         <div className="flex flex-col gap-4">
-          <h2 id="titulo-faq" className={H2}>
+          <h2 className={H2}>
             Perguntas frequentes
           </h2>
           <p className="text-sm text-muted">
@@ -201,10 +202,10 @@ export const LandingPage = () => (
 
       <section
         className="relative isolate overflow-hidden bg-gradient-to-br from-[var(--sea-1)] to-[var(--sea-2)] py-20 text-center text-white"
-        aria-labelledby="titulo-final"
+        aria-label="Bora estudar?"
       >
         <span aria-hidden="true" className="absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-sun opacity-90 sm:right-[10%] sm:size-56" />
-        <h2 id="titulo-final" className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
           Bora estudar?
         </h2>
         <p className="mx-auto mt-3 max-w-md text-white/85">Comece pelo tópico que você mais precisa.</p>

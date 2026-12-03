@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import "./globals.css";
 import { RegisterServiceWorker } from "@/components/register-sw";
+import { SkipLink } from "@/components/skip-link";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 import { themeScript } from "@/lib/theme";
@@ -42,9 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript(STORAGE_KEYS.theme) }} />
       </head>
       <body className="min-h-screen">
-        <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-card focus:p-3">
-          Pular para o conteúdo
-        </a>
+        <SkipLink className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-card focus:p-3" />
         <RegisterServiceWorker />
         {children}
       </body>

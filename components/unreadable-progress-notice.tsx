@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { discardUnreadableProgress, useUnreadableProgress } from "@/hooks/use-progress";
 
 /**
@@ -7,6 +8,7 @@ import { discardUnreadableProgress, useUnreadableProgress } from "@/hooks/use-pr
  * a pessoa fica sabendo, pode baixar a cópia e decide quando apagá-la.
  */
 export const UnreadableProgressNotice = () => {
+  const titleId = useId();
   const text = useUnreadableProgress();
   if (text === null) return null;
 
@@ -26,8 +28,8 @@ export const UnreadableProgressNotice = () => {
   }
 
   return (
-    <section aria-labelledby="unreadable-progress" className="mb-6 space-y-3 rounded-2xl border-2 border-warning bg-card p-4">
-      <h2 id="unreadable-progress" className="font-bold">
+    <section aria-labelledby={titleId} className="mb-6 space-y-3 rounded-2xl border-2 border-warning bg-card p-4">
+      <h2 id={titleId} className="font-bold">
         Progresso antigo não pôde ser lido
       </h2>
       <p className="text-sm text-muted">

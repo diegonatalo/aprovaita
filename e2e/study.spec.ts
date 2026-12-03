@@ -101,3 +101,28 @@ test("a mesma prova em duas abas grava uma tentativa só", async ({ page, contex
   await expect(other.getByRole("button", { name: "Ver" })).toHaveCount(1);
   await other.close();
 });
+
+test("refazer um erro marca o rádio mesmo com o quiz do tópico escondido no DOM", async ({ page }) => {
+  const answers = quizAnswers();
+  await page.goto(TOPIC_PATH);
+  const quiz = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Quiz A — questões autorais" }),
+  });
+  const questions = quiz.getByRole("group");
+  await expect(questions).toHaveCount(answers.length);
+  for (const [i, key] of answers.entries()) {
+    const choice = i === 0 ? (key + 1) % 4 : key;
+    await questions.nth(i).getByRole("radio").nth(choice).check({ force: true });
+  }
+  await quiz.getByRole("button", { name: "Corrigir" }).click();
+
+  // Navegação pelo menu (sem recarregar): a tela do tópico continua montada e escondida.
+  await page.getByRole("link", { name: /^(Caderno de erros|Erros)$/ }).first().click();
+  await page.getByRole("button", { name: /^Refazer só os erros/ }).click();
+  await expect(page.getByRole("heading", { name: "Refazer erros" })).toBeVisible();
+
+  // A mesma alternativa que ficou marcada no quiz escondido.
+  const radio = page.getByRole("group").first().getByRole("radio").nth((answers[0] + 1) % 4);
+  await radio.check({ force: true });
+  await expect(radio).toBeChecked();
+});
