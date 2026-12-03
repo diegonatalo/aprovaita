@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadBank } from "@/lib/bank";
 import { AREAS, areaTopics, findTopic, listTopics } from "@/lib/content";
@@ -64,12 +65,19 @@ describe("conteúdo do banco", () => {
 });
 
 describe("listTopics em next dev", () => {
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
 
   it("relê content/ a cada chamada, para a edição aparecer sem reiniciar", () => {
     vi.stubEnv("NODE_ENV", "development");
+    // Sem reler o conteúdo de verdade (lento): as pastas das áreas aparecem vazias e só se conta a leitura.
+    const readdir = vi.spyOn(fs, "readdirSync").mockReturnValue([]);
     const first = listTopics();
+    const reads = readdir.mock.calls.length;
+    expect(reads).toBeGreaterThan(0);
     expect(listTopics()).not.toBe(first);
-    expect(listTopics()).toEqual(first);
+    expect(readdir).toHaveBeenCalledTimes(reads * 2);
   });
 });

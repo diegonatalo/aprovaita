@@ -91,6 +91,19 @@ describe("MockExamApp", () => {
     expect(screen.getByRole("button", { name: "Descartar" })).toBeInTheDocument();
   });
 
+  it("com o banco baixado de outra versão que o índice, ele decide se a prova pode ser retomada", async () => {
+    // O índice da página ainda tem q1 e q2, mas o banco baixado já trocou os ids.
+    fetchBank.mockImplementation(async () =>
+      Response.json(questions.map((q) => ({ ...q, id: `novo-${q.id}` }))),
+    );
+    store(session());
+    render(<MockExamApp index={index} info={{}} />);
+    expect(screen.getByRole("button", { name: "Retomar" })).toBeDisabled();
+    expect(await screen.findByText(/não existem mais no banco atual/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retomar" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Descartar" })).toBeInTheDocument();
+  });
+
   it("a prova finalizada em outra aba some desta", () => {
     store(session());
     render(<MockExamApp index={index} info={{}} />);

@@ -169,4 +169,29 @@ describe("ExamRunner", () => {
     });
     expect(stored()).toBeNull();
   });
+
+  it("prova sem nenhuma questão no banco carregado não quebra a tela nem grava tentativa", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const onFinished = vi.fn();
+    const onExit = vi.fn();
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session({ order: ["sumiu-1"], remainingSeconds: 1 })));
+    render(
+      <ExamRunner
+        initial={session({ order: ["sumiu-1"], remainingSeconds: 1 })}
+        bank={bank}
+        onFinished={onFinished}
+        onExit={onExit}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Prova indisponível" })).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(onFinished).not.toHaveBeenCalled();
+    expect(localStorage.getItem("aprovaita:progress:v1")).toBeNull();
+    expect(stored()?.order).toEqual(["sumiu-1"]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Voltar aos simulados" }));
+    expect(onExit).toHaveBeenCalled();
+  });
 });
