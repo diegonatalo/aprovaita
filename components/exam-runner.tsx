@@ -46,7 +46,8 @@ export const ExamRunner = ({
   useEffect(() => {
     last.current = { answers, flagged, current, remaining };
   });
-  const closed = useRef(false);
+  // Sem nenhuma questão no banco carregado, a prova nem começa: não grava nem finaliza.
+  const closed = useRef(questions.length === 0);
   // Esta aba já gravou a sessão: se ela sumir ou virar outra prova, foi outra aba que mexeu.
   const wrote = useRef(false);
 
@@ -108,7 +109,7 @@ export const ExamRunner = ({
 
   // Cronômetro: calcula pelo relógio (não perde tempo se a aba ficar em segundo plano).
   useEffect(() => {
-    if (paused) return;
+    if (paused || closed.current) return;
     const end = Date.now() + last.current.remaining * 1000;
     let ticks = 0;
     const id = setInterval(() => {
@@ -180,6 +181,22 @@ export const ExamRunner = ({
         <p className="text-sm text-muted">
           Este simulado foi finalizado, descartado ou substituído em outra aba deste navegador. Nada mais foi gravado
           aqui, para não contar a mesma prova duas vezes.
+        </p>
+        <button onClick={onExit} className="btn btn-primary">
+          Voltar aos simulados
+        </button>
+      </section>
+    );
+  }
+
+  // Nenhuma questão da prova existe no banco carregado (conteúdo atualizado): nada a mostrar.
+  if (questions.length === 0) {
+    return (
+      <section className="space-y-3 rounded-2xl border-2 border-warning bg-card p-5">
+        <h2 className="font-bold">Prova indisponível</h2>
+        <p className="text-sm text-muted">
+          As questões desta prova não existem mais no banco atual, então ela não pode ser retomada. Volte aos
+          simulados para descartá-la.
         </p>
         <button onClick={onExit} className="btn btn-primary">
           Voltar aos simulados

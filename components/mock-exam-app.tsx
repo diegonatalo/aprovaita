@@ -40,7 +40,10 @@ export const MockExamApp = ({
   const ready = loaded.status === "ready";
   const ids = useMemo(() => new Set(index.map((q) => q.id)), [index]);
   // Uma prova cujas questões saíram todas do banco (atualização do conteúdo) não dá para retomar.
-  const resumable = !!examSession && examSession.order.some((id) => ids.has(id));
+  // A prova usa o banco baixado, que pode ser de outra versão que o índice desta página (HTML e
+  // `/app/questoes` guardados em momentos diferentes): com o banco pronto, ele decide.
+  const resumable =
+    !!examSession && examSession.order.some((id) => (ready ? id in bank : ids.has(id)));
 
   function start(which: "A" | "B") {
     const origin = ORIGIN[which];
