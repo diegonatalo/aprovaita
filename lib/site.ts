@@ -7,9 +7,9 @@ export const SITE_NAME = "Aprova Ita";
 
 /**
  * Contato para pedidos sobre dados pessoais (LGPD, art. 18), mostrado em `/privacidade`.
- * TODO: trocar pelo e-mail definitivo; o standard-kit avisa enquanto este for o provisório.
+ * Caixa única dos projetos; o `+aprovaita` separa os pedidos deste app.
  */
-export const PRIVACY_EMAIL = "contato@exemplo.com.br";
+export const PRIVACY_EMAIL = "contato.diegonatalo+aprovaita@gmail.com";
 
 /** Repositório público, no rodapé. */
 export const SOURCE_URL = "https://github.com/diegonatalo/aprovaita";
