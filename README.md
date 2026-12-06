@@ -142,11 +142,11 @@ pnpm dev        # http://localhost:3000
 pnpm test
 ```
 
-Usa [Vitest](https://vitest.dev). Os testes cobrem o banco de questões (estrutura e consistência do conteúdo), a correção e a nota, a montagem dos simulados, o formatador de tempo e nota e o salvamento e a importação do progresso. O motor dos simulados tem também um script próprio, `pnpm test:engine`.
+Usa [Vitest](https://vitest.dev). Os testes cobrem o banco de questões (estrutura e consistência do conteúdo), a correção e a nota, a montagem dos simulados, o formatador de tempo e nota, o salvamento e a importação do progresso, os redirecionamentos e as regras do service worker. Também testam os componentes da interface (questão, prova, simulado, revisão, backup, páginas legais) e os hooks de progresso e tema, com [Testing Library](https://testing-library.com). O motor dos simulados tem também um script próprio, `pnpm test:engine`.
 
 Para reexecutar ao salvar: `pnpm test:watch`.
 
-Os testes de ponta a ponta (Playwright, em `e2e/`) abrem o app no Chromium e percorrem os fluxos inteiros: marcar um tópico como visto, corrigir um quiz e ver o erro no caderno, retomar um simulado depois de recarregar, a mesma prova aberta em duas abas, exportar e importar o progresso (com confirmação), o aviso de progresso de outra versão, abrir as páginas sem erros e passar o [axe](https://github.com/dequelabs/axe-core) (WCAG 2.1, níveis A e AA) nas telas principais, nos temas claro e escuro.
+Os testes de ponta a ponta (Playwright, em `e2e/`) abrem o app no Chromium e percorrem os fluxos inteiros: marcar um tópico como visto, corrigir um quiz e ver o erro no caderno, retomar um simulado depois de recarregar, a mesma prova aberta em duas abas, exportar e importar o progresso (com confirmação), o aviso de progresso de outra versão, a landing levando ao app, os endereços antigos redirecionando para `/app`, o app funcionando sem internet depois da primeira visita, abrir as páginas sem erros (e a 404) e passar o [axe](https://github.com/dequelabs/axe-core) (WCAG 2.1, níveis A e AA) nas telas principais, nos temas claro e escuro.
 
 ```bash
 pnpm exec playwright install chromium   # só na primeira vez
@@ -164,13 +164,14 @@ pnpm test:e2e                           # gera o build e testa contra ele
 ```text
 ├── app/          rotas: landing (/), o app em /app (início, conteúdo, simulado, revisão e progresso), /privacidade e /termos
 ├── components/   interface: navegação, questões, prova, painéis
+├── hooks/        estado no navegador: progresso, prova em andamento, banco de questões e tema
 ├── lib/          carga do conteúdo, correção, simulados, armazenamento local, parâmetros da prova (exam.ts) e identidade do site (site.ts)
 └── types/        tipos do domínio
 content/          um tópico por pasta: explicação e questões
 scripts/          validação do conteúdo e testes do motor
 e2e/              testes de ponta a ponta (Playwright)
 public/           ícone, manifest e service worker
-docs/             capturas de tela usadas neste README
+docs/             fontes e capturas de tela deste README
 ```
 
 <br />
@@ -233,15 +234,13 @@ oferece baixar uma cópia, e o dado só some quando você o descarta.
 
 O site é publicado na Vercel. Todas as páginas são geradas no build (sem servidor próprio), e as de conteúdo vêm de `generateStaticParams`.
 A landing fica em `/` e o app em `/app`; os endereços antigos sem `/app` (`/conteudo/...`, `/simulado`...) redirecionam com 308 (`lib/redirects.ts`), então links e buscas antigas continuam valendo.
-Ao publicar, ajuste o endereço em `lib/site.ts`: ele alimenta o `sitemap.xml`, o `robots.txt` e os metadados.
+O endereço público fica em `lib/site.ts` (`https://aprovaita.vercel.app`); para outro domínio, defina `NEXT_PUBLIC_SITE_URL` no build. Ele alimenta o `sitemap.xml`, o `robots.txt` e os metadados.
 
 ### 🧭 Próximos passos
 
 - [ ] Questões reais da banca para Legislação Municipal (falta prova de Câmara que cubra o tema).
 - [ ] Conferir se houve mudança de gabarito após recursos nas provas usadas.
 - [ ] Confirmar o horário exato da prova no edital.
-- [ ] Definir o endereço público e atualizar `lib/site.ts`.
-- [ ] Testes dos componentes da interface (hoje os testes cobrem só `lib/`).
 
 ### 📄 Créditos e licença
 

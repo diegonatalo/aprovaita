@@ -4,11 +4,11 @@
 pnpm test
 ```
 
-Usa [Vitest](https://vitest.dev). Os testes cobrem o banco de questões (estrutura e consistência do conteúdo), a correção e a nota, a montagem dos simulados, o formatador de tempo e nota e o salvamento e a importação do progresso. O motor dos simulados tem também um script próprio, `pnpm test:engine`.
+Usa [Vitest](https://vitest.dev). Os testes cobrem o banco de questões (estrutura e consistência do conteúdo), a correção e a nota, a montagem dos simulados, o formatador de tempo e nota, o salvamento e a importação do progresso, os redirecionamentos e as regras do service worker. Também testam os componentes da interface (questão, prova, simulado, revisão, backup, páginas legais) e os hooks de progresso e tema, com [Testing Library](https://testing-library.com). O motor dos simulados tem também um script próprio, `pnpm test:engine`.
 
 Para reexecutar ao salvar: `pnpm test:watch`.
 
-Os testes de ponta a ponta (Playwright, em `e2e/`) abrem o app no Chromium e percorrem os fluxos inteiros: marcar um tópico como visto, corrigir um quiz e ver o erro no caderno, retomar um simulado depois de recarregar, a mesma prova aberta em duas abas, exportar e importar o progresso (com confirmação), o aviso de progresso de outra versão, abrir as páginas sem erros e passar o [axe](https://github.com/dequelabs/axe-core) (WCAG 2.1, níveis A e AA) nas telas principais, nos temas claro e escuro.
+Os testes de ponta a ponta (Playwright, em `e2e/`) abrem o app no Chromium e percorrem os fluxos inteiros: marcar um tópico como visto, corrigir um quiz e ver o erro no caderno, retomar um simulado depois de recarregar, a mesma prova aberta em duas abas, exportar e importar o progresso (com confirmação), o aviso de progresso de outra versão, a landing levando ao app, os endereços antigos redirecionando para `/app`, o app funcionando sem internet depois da primeira visita, abrir as páginas sem erros (e a 404) e passar o [axe](https://github.com/dequelabs/axe-core) (WCAG 2.1, níveis A e AA) nas telas principais, nos temas claro e escuro.
 
 ```bash
 pnpm exec playwright install chromium   # só na primeira vez

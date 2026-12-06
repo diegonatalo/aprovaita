@@ -81,18 +81,18 @@
       {
         "file": "docs/screenshots/principal-dark.png",
         "file_light": "docs/screenshots/principal-light.png",
-        "title": "/",
+        "title": "/app",
         "alt": "Tela inicial do Aprova Ita: contagem regressiva para a prova, progresso geral e áreas de estudo"
       },
       {
         "file": "docs/screenshots/estudar.png",
-        "title": "/conteudo",
+        "title": "/app/conteudo",
         "alt": "Lista de tópicos de Língua Portuguesa com o status de cada um: dominado, visto ou não visto",
         "caption": "<b>Estudar</b>: os tópicos de cada área, com o seu status."
       },
       {
         "file": "docs/screenshots/progresso.png",
-        "title": "/progresso",
+        "title": "/app/progresso",
         "alt": "Painel de progresso com próximo passo sugerido e desempenho por área",
         "caption": "<b>Progresso</b>: desempenho por área e o próximo passo sugerido."
       },
