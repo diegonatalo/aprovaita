@@ -1,4 +1,4 @@
-### 🔒 Seus dados
+### Seus dados
 
 Não há conta nem servidor. Seu progresso, os simulados e o caderno de erros ficam no
 `localStorage` do navegador. Depois da primeira visita, as telas principais

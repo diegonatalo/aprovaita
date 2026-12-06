@@ -1,15 +1,11 @@
 <!-- Arquivo gerado pelo readme-kit. Não edite aqui: altere docs/readme/ e rode "readme-kit build". -->
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="Aprova Ita: Estude para a Câmara de Itanhaém direto do celular. github.com/diegonatalo/aprovaita. Stack: Next.js 16, React 19, TypeScript 6, Tailwind CSS 4" width="100%" />
-
-<br />
+<img src="docs/assets/banner.svg" alt="Aprova Ita: Estude para a Câmara de Itanhaém direto do celular. Stack: Next.js 16, React 19, TypeScript 6, Tailwind CSS 4" width="100%" />
 
 <a href="https://aprovaita.vercel.app"><img src="docs/assets/btn-demo.svg" alt="Abrir o app ↗" height="46" /></a>
-<a href="https://github.com/diegonatalo/aprovaita"><img src="docs/assets/btn-code.svg" alt="Código ↗" height="46" /></a>
 
-<br />
-
+[![CI](https://github.com/diegonatalo/aprovaita/actions/workflows/ci.yml/badge.svg)](https://github.com/diegonatalo/aprovaita/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232a?style=flat-square&logo=react&logoColor=61dafb)
 ![TypeScript](https://img.shields.io/badge/TypeScript_6-3178c6?style=flat-square&logo=typescript&logoColor=white)
@@ -17,20 +13,17 @@
 ![Dados no navegador](https://img.shields.io/badge/dados-s%C3%B3_no_seu_navegador-0a6b7c?style=flat-square)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-16a34a?style=flat-square)
 
-</div>
+<a href="#demonstração">Demonstração</a> · <a href="#como-funciona">Como funciona</a> · <a href="#rodando-localmente">Rodando localmente</a> · <a href="#próximos-passos">Próximos passos</a>
 
 <br />
 
-<div align="center">
-
-<img src="docs/assets/h-sobre.svg" alt="01 · SOBRE: Sobre o projeto" width="100%" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-01.svg" /><img src="docs/assets/shot-01-light.svg" alt="Tela inicial do Aprova Ita: contagem regressiva para a prova, progresso geral e áreas de estudo" width="100%" /></picture>
 
 </div>
 
-**Estude para a Câmara de Itanhaém direto do celular.**<br />
+## Sobre
+
 <img src="public/icon.svg" alt="Logo do Aprova Ita: um check branco sobre fundo verde-petróleo, com um sol coral e uma onda" width="84" height="84" />
-
-</div>
 
 Explicações objetivas, questões comentadas, simulados cronometrados e um caderno que lembra o que você errou.
 
@@ -38,21 +31,32 @@ Site de estudos para o **Concurso nº 01/2026 da Câmara Municipal de Itanhaém*
 (cargo Agente Administrativo, banca VUNESP, prova em 06/12/2026).
 São 40 questões: 8 de Português, 5 de Matemática, 3 de Legislação Municipal e 24 de Conhecimentos Específicos.
 
-<br />
+**Stack:** Next.js 16 · React 19 · TypeScript 6 · Tailwind CSS 4 · unified · remark-gfm · gray-matter · tsx · ESLint 9
 
-<div align="center">
+## Destaques
 
-<img src="docs/assets/h-demo.svg" alt="02 · DEMO: Demonstração" width="100%" />
+- **Sem conta e sem servidor.** Progresso, simulados e caderno de erros ficam no `localStorage`; todas as páginas são geradas no build.
+- **Funciona sem internet.** Depois da primeira visita, um service worker mantém as telas principais, o banco de questões e os tópicos já abertos.
+- **Backup que não estraga nada.** O JSON exportado é conferido na importação: backup de outro app, de outra versão ou com dado quebrado é recusado.
+- **Cronômetro pelo relógio.** O tempo do simulado não se perde com a aba em segundo plano, e a prova em andamento é retomada após recarregar.
+- **Testado de ponta a ponta.** Vitest e Testing Library, Playwright nos fluxos inteiros e axe (WCAG 2.1 A e AA) nos temas claro e escuro.
 
-</div>
+## Funcionalidades
+
+- **Estudar por área.** 47 tópicos em Português, Matemática, Legislação e Específicos, cada um com explicação e questões.
+- **Quiz por tópico.** Quiz A com questões autorais e Quiz B com questões reais da VUNESP, com gabarito comentado.
+- **Simulados.** Prova de 40 questões com cronômetro de 3h, pausa, marcação para revisar e folha de respostas.
+- **Nota como no edital.** Acertos × 100 ÷ 40, com aviso de habilitação (nota mínima 50).
+- **Caderno de erros.** Tudo o que você errou fica guardado. Acertou ao refazer? A questão sai do caderno.
+- **Progresso.** Tópicos vistos e dominados, desempenho por área, pontos fracos e próximo passo sugerido.
+- **Contagem regressiva.** Quantos dias faltam para a prova, na tela inicial.
+- **Tema claro e escuro.** Segue o tema do aparelho e dá para trocar na hora.
+
+## Demonstração
 
 <div align="center">
 
 <sub>Capturas com progresso fictício, só para demonstração.</sub>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-01.svg" /><img src="docs/assets/shot-01-light.svg" alt="Tela inicial do Aprova Ita: contagem regressiva para a prova, progresso geral e áreas de estudo" width="100%" /></picture>
-
-<br />
 
 <img src="docs/assets/shot-02.svg" alt="Lista de tópicos de Língua Portuguesa com o status de cada um: dominado, visto ou não visto" width="100%" />
 <br />
@@ -72,51 +76,17 @@ São 40 questões: 8 de Português, 5 de Matemática, 3 de Legislação Municipa
 
 </div>
 
-<br />
+## Como funciona
 
-<div align="center">
+| Conceito | Regra |
+|---|---|
+| **Nota** | `acertos × 100 ÷ 40`. Habilitado com nota igual ou maior que 50 (20 acertos). |
+| **Simulado completo** | 40 questões na proporção da prova. Prefere questões que você ainda não fez. |
+| **Simulado reduzido** | Se o banco não cobre algum grupo, o simulado sai menor e a nota **não** é comparável ao corte. |
+| **Cronômetro** | Calculado pelo relógio, então não perde tempo se a aba ficar em segundo plano. |
+| **Prova em andamento** | Fica salva. Você pode recarregar a página e retomar de onde parou. |
 
-<img src="docs/assets/h-func.svg" alt="03 · FUNCIONALIDADES: O que dá para fazer" width="100%" />
-
-</div>
-
-<div align="center">
-
-<img src="docs/assets/f-01.svg" alt="Funcionalidade 01: Estudar por área. 47 tópicos em Português, Matemática, Legislação e Específicos, cada um com explicação e questões." width="49%" />
-<img src="docs/assets/f-02.svg" alt="Funcionalidade 02: Quiz por tópico. Quiz A com questões autorais e Quiz B com questões reais da VUNESP, com gabarito comentado." width="49%" />
-<br />
-<img src="docs/assets/f-03.svg" alt="Funcionalidade 03: Simulados. Prova de 40 questões com cronômetro de 3h, pausa, marcação para revisar e folha de respostas." width="49%" />
-<img src="docs/assets/f-04.svg" alt="Funcionalidade 04: Nota como no edital. Acertos × 100 ÷ 40, com aviso de habilitação (nota mínima 50)." width="49%" />
-<br />
-<img src="docs/assets/f-05.svg" alt="Funcionalidade 05: Caderno de erros. Tudo o que você errou fica guardado. Acertou ao refazer? A questão sai do caderno." width="49%" />
-<img src="docs/assets/f-06.svg" alt="Funcionalidade 06: Progresso. Tópicos vistos e dominados, desempenho por área, pontos fracos e próximo passo sugerido." width="49%" />
-<br />
-<img src="docs/assets/f-07.svg" alt="Funcionalidade 07: Contagem regressiva. Quantos dias faltam para a prova, na tela inicial." width="49%" />
-<img src="docs/assets/f-08.svg" alt="Funcionalidade 08: Tema claro e escuro. Segue o tema do aparelho e dá para trocar na hora." width="49%" />
-
-</div>
-
-<br />
-
-<div align="center">
-
-<img src="docs/assets/h-stack.svg" alt="04 · STACK: Stack" width="100%" />
-
-</div>
-
-<div align="center">
-
-<img src="docs/assets/stack.svg" alt="Stack: Next.js 16, React 19, TypeScript 6, Tailwind CSS 4, unified, remark-gfm, gray-matter, tsx, ESLint 9" width="100%" />
-
-</div>
-
-<br />
-
-<div align="center">
-
-<img src="docs/assets/h-run.svg" alt="05 · COMO RODAR: Rodando localmente" width="100%" />
-
-</div>
+## Rodando localmente
 
 Requer [Node.js](https://nodejs.org) e [pnpm](https://pnpm.io).
 
@@ -136,7 +106,7 @@ pnpm dev        # http://localhost:3000
 | `pnpm test:engine` | Testa a correção e a montagem dos simulados |
 | `pnpm test:e2e` | Roda os testes de ponta a ponta (Playwright) |
 
-### 🧪 Testes
+### Testes
 
 ```bash
 pnpm test
@@ -153,13 +123,10 @@ pnpm exec playwright install chromium   # só na primeira vez
 pnpm test:e2e                           # gera o build e testa contra ele
 ```
 
-<br />
+## Estrutura
 
-<div align="center">
-
-<img src="docs/assets/h-estrutura.svg" alt="06 · ESTRUTURA: Estrutura" width="100%" />
-
-</div>
+<details>
+<summary>Ver a árvore de pastas</summary>
 
 ```text
 ├── app/          rotas: landing (/), o app em /app (início, conteúdo, simulado, revisão e progresso), /privacidade e /termos
@@ -174,15 +141,9 @@ public/           ícone, manifest e service worker
 docs/             fontes e capturas de tela deste README
 ```
 
-<br />
+</details>
 
-<div align="center">
-
-<img src="docs/assets/h-mais.svg" alt="07 · MAIS: Mais informações" width="100%" />
-
-</div>
-
-### 🔒 Seus dados
+## Seus dados
 
 Não há conta nem servidor. Seu progresso, os simulados e o caderno de erros ficam no
 `localStorage` do navegador. Depois da primeira visita, as telas principais
@@ -196,17 +157,7 @@ mostra o que será substituído e pede confirmação.
 Se o navegador tiver progresso salvo por outra versão do app, ele não é migrado nem apagado em silêncio: um aviso
 oferece baixar uma cópia, e o dado só some quando você o descarta.
 
-### 🧠 Como funciona
-
-| Conceito | Regra |
-|---|---|
-| **Nota** | `acertos × 100 ÷ 40`. Habilitado com nota igual ou maior que 50 (20 acertos). |
-| **Simulado completo** | 40 questões na proporção da prova. Prefere questões que você ainda não fez. |
-| **Simulado reduzido** | Se o banco não cobre algum grupo, o simulado sai menor e a nota **não** é comparável ao corte. |
-| **Cronômetro** | Calculado pelo relógio, então não perde tempo se a aba ficar em segundo plano. |
-| **Prova em andamento** | Fica salva. Você pode recarregar a página e retomar de onde parou. |
-
-### 📚 Sobre o conteúdo
+## Sobre o conteúdo
 
 > [!NOTE]
 > O conteúdo foi produzido com apoio de IA e **não substitui o edital nem as normas oficiais**.
@@ -230,42 +181,25 @@ oferece baixar uma cópia, e o dado só some quando você o descarta.
 
 </details>
 
-### 🌐 Deploy
+## Deploy
 
 O site é publicado na Vercel. Todas as páginas são geradas no build (sem servidor próprio), e as de conteúdo vêm de `generateStaticParams`.
 A landing fica em `/` e o app em `/app`; os endereços antigos sem `/app` (`/conteudo/...`, `/simulado`...) redirecionam com 308 (`lib/redirects.ts`), então links e buscas antigas continuam valendo.
 O endereço público fica em `lib/site.ts` (`https://aprovaita.vercel.app`); para outro domínio, defina `NEXT_PUBLIC_SITE_URL` no build. Ele alimenta o `sitemap.xml`, o `robots.txt` e os metadados.
 
-### 🧭 Próximos passos
+## Próximos passos
 
 - [ ] Questões reais da banca para Legislação Municipal (falta prova de Câmara que cubra o tema).
 - [ ] Conferir se houve mudança de gabarito após recursos nas provas usadas.
 - [ ] Confirmar o horário exato da prova no edital.
 
-### 📄 Créditos e licença
+## Créditos e licença
 
 - Distribuído sob a licença **MIT**. Veja o arquivo [LICENSE](LICENSE).
 
 <br />
 
 <div align="center">
-
-<img src="docs/assets/h-autor.svg" alt="08 · AUTOR: Autor" width="100%" />
-
-</div>
-
-<div align="center">
-
-<a href="https://diegonatalo.dev"><img src="docs/assets/btn-portfolio.svg" alt="Portfólio ↗" height="46" /></a>
-<a href="https://www.linkedin.com/in/diegonatalo/"><img src="docs/assets/btn-linkedin.svg" alt="LinkedIn ↗" height="46" /></a>
-<a href="https://github.com/diegonatalo"><img src="docs/assets/btn-github.svg" alt="GitHub ↗" height="46" /></a>
-
-</div>
-
-<br />
-
-<div align="center">
-
-<img src="docs/assets/footer.svg" alt="© 2026 Diego Natalo. Feito com 💚 para quem estuda no ônibus, na fila e na hora do almoço." width="100%" />
-
+<sub>Feito com 💚 para quem estuda no ônibus, na fila e na hora do almoço.<br />
+© 2026 Diego Natalo · <a href="https://diegonatalo.dev">Portfólio</a> · <a href="https://www.linkedin.com/in/diegonatalo/">LinkedIn</a> · <a href="https://github.com/diegonatalo">GitHub</a></sub>
 </div>
