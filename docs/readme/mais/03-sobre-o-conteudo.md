@@ -1,4 +1,4 @@
-### 📚 Sobre o conteúdo
+### Sobre o conteúdo
 
 > [!NOTE]
 > O conteúdo foi produzido com apoio de IA e **não substitui o edital nem as normas oficiais**.

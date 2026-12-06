@@ -34,38 +34,60 @@
       "color": "0a6b7c"
     }
   ],
+  "highlights": [
+    {
+      "title": "Sem conta e sem servidor",
+      "desc": "Progresso, simulados e caderno de erros ficam no `localStorage`; todas as páginas são geradas no build."
+    },
+    {
+      "title": "Funciona sem internet",
+      "desc": "Depois da primeira visita, um service worker mantém as telas principais, o banco de questões e os tópicos já abertos."
+    },
+    {
+      "title": "Backup que não estraga nada",
+      "desc": "O JSON exportado é conferido na importação: backup de outro app, de outra versão ou com dado quebrado é recusado."
+    },
+    {
+      "title": "Cronômetro pelo relógio",
+      "desc": "O tempo do simulado não se perde com a aba em segundo plano, e a prova em andamento é retomada após recarregar."
+    },
+    {
+      "title": "Testado de ponta a ponta",
+      "desc": "Vitest e Testing Library, Playwright nos fluxos inteiros e axe (WCAG 2.1 A e AA) nos temas claro e escuro."
+    }
+  ],
   "features": [
     {
-      "title": "Funcionalidade 01",
-      "desc": "Estudar por área. 47 tópicos em Português, Matemática, Legislação e Específicos, cada um com explicação e questões."
+      "title": "Estudar por área",
+      "desc": "47 tópicos em Português, Matemática, Legislação e Específicos, cada um com explicação e questões."
     },
     {
-      "title": "Funcionalidade 02",
-      "desc": "Quiz por tópico. Quiz A com questões autorais e Quiz B com questões reais da VUNESP, com gabarito comentado."
+      "title": "Quiz por tópico",
+      "desc": "Quiz A com questões autorais e Quiz B com questões reais da VUNESP, com gabarito comentado."
     },
     {
-      "title": "Funcionalidade 03",
-      "desc": "Simulados. Prova de 40 questões com cronômetro de 3h, pausa, marcação para revisar e folha de respostas."
+      "title": "Simulados",
+      "desc": "Prova de 40 questões com cronômetro de 3h, pausa, marcação para revisar e folha de respostas."
     },
     {
-      "title": "Funcionalidade 04",
-      "desc": "Nota como no edital. Acertos × 100 ÷ 40, com aviso de habilitação (nota mínima 50)."
+      "title": "Nota como no edital",
+      "desc": "Acertos × 100 ÷ 40, com aviso de habilitação (nota mínima 50)."
     },
     {
-      "title": "Funcionalidade 05",
-      "desc": "Caderno de erros. Tudo o que você errou fica guardado. Acertou ao refazer? A questão sai do caderno."
+      "title": "Caderno de erros",
+      "desc": "Tudo o que você errou fica guardado. Acertou ao refazer? A questão sai do caderno."
     },
     {
-      "title": "Funcionalidade 06",
-      "desc": "Progresso. Tópicos vistos e dominados, desempenho por área, pontos fracos e próximo passo sugerido."
+      "title": "Progresso",
+      "desc": "Tópicos vistos e dominados, desempenho por área, pontos fracos e próximo passo sugerido."
     },
     {
-      "title": "Funcionalidade 07",
-      "desc": "Contagem regressiva. Quantos dias faltam para a prova, na tela inicial."
+      "title": "Contagem regressiva",
+      "desc": "Quantos dias faltam para a prova, na tela inicial."
     },
     {
-      "title": "Funcionalidade 08",
-      "desc": "Tema claro e escuro. Segue o tema do aparelho e dá para trocar na hora."
+      "title": "Tema claro e escuro",
+      "desc": "Segue o tema do aparelho e dá para trocar na hora."
     }
   ],
   "banner": {
