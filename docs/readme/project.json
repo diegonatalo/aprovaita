@@ -83,7 +83,7 @@
     },
     {
       "title": "Contagem regressiva",
-      "desc": "Quantos dias faltam para a prova, na tela inicial."
+      "desc": "Quantos dias faltam para a prova, na tela inicial; passada a data, avisa que a prova já aconteceu."
     },
     {
       "title": "Tema claro e escuro",

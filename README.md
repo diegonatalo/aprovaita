@@ -49,7 +49,7 @@ São 40 questões: 8 de Português, 5 de Matemática, 3 de Legislação Municipa
 - **Nota como no edital.** Acertos × 100 ÷ 40, com aviso de habilitação (nota mínima 50).
 - **Caderno de erros.** Tudo o que você errou fica guardado. Acertou ao refazer? A questão sai do caderno.
 - **Progresso.** Tópicos vistos e dominados, desempenho por área, pontos fracos e próximo passo sugerido.
-- **Contagem regressiva.** Quantos dias faltam para a prova, na tela inicial.
+- **Contagem regressiva.** Quantos dias faltam para a prova, na tela inicial; passada a data, avisa que a prova já aconteceu.
 - **Tema claro e escuro.** Segue o tema do aparelho e dá para trocar na hora.
 
 ## Demonstração
@@ -130,6 +130,7 @@ pnpm test:e2e                           # gera o build e testa contra ele
 
 ```text
 ├── app/          rotas: landing (/), o app em /app (início, conteúdo, simulado, revisão e progresso), /privacidade e /termos
+│   └── app/questoes/route.ts  banco de questões em JSON estático, gerado no build
 ├── components/   interface: navegação, questões, prova, painéis
 ├── hooks/        estado no navegador: progresso, prova em andamento, banco de questões e tema
 ├── lib/          carga do conteúdo, correção, simulados, armazenamento local, parâmetros da prova (exam.ts) e identidade do site (site.ts)
@@ -191,7 +192,6 @@ O endereço público fica em `lib/site.ts` (`https://aprovaita.vercel.app`); par
 
 - [ ] Questões reais da banca para Legislação Municipal (falta prova de Câmara que cubra o tema).
 - [ ] Conferir se houve mudança de gabarito após recursos nas provas usadas.
-- [ ] Confirmar o horário exato da prova no edital.
 
 ## Créditos e licença
 
