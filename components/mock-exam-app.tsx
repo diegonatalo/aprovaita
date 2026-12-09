@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BankStatus } from "./bank-status";
 import { ExamRunner } from "./exam-runner";
 import { Result } from "./result";
@@ -24,7 +24,11 @@ const TITLE = { A: "Simulado A — questões autorais", B: "Simulado B — quest
 
 const NO_QUESTIONS: Record<string, RenderedQuestion> = {};
 
-/** `index` vem no HTML (só o necessário para contar e sortear); os textos chegam por `useBank`. */
+/**
+ * `index` vem no HTML (só o necessário para contar e sortear); os textos chegam por `useBank`.
+ * Ao voltar da prova ou do resultado, o foco vai para o título "Simulados" (a prova e o
+ * resultado levam o foco ao próprio título ao abrir).
+ */
 export const MockExamApp = ({
   index,
   info,
@@ -33,6 +37,17 @@ export const MockExamApp = ({
   info: Record<string, TopicInfo>;
 }) => {
   const [screen, setScreen] = useState<Screen>({ kind: "home" });
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const returning = useRef(false);
+  useEffect(() => {
+    if (screen.kind !== "home" || !returning.current) return;
+    returning.current = false;
+    headingRef.current?.focus();
+  }, [screen]);
+  const goHome = () => {
+    returning.current = true;
+    setScreen({ kind: "home" });
+  };
   const progress = useProgress();
   const { session: examSession, invalid: invalidSession } = useStoredExamSession();
   const loaded = useBank();
@@ -74,19 +89,21 @@ export const MockExamApp = ({
         initial={screen.initial}
         bank={bank}
         onFinished={(attempt) => setScreen({ kind: "result", attempt })}
-        onExit={() => setScreen({ kind: "home" })}
+        onExit={goHome}
       />
     );
   }
   if (screen.kind === "result") {
-    return <Result attempt={screen.attempt} bank={bank} info={info} onBack={() => setScreen({ kind: "home" })} />;
+    return <Result attempt={screen.attempt} bank={bank} info={info} onBack={goHome} />;
   }
 
   const attempts = [...progress.attempts].reverse();
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="font-display text-3xl font-extrabold">Simulados</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="font-display text-3xl font-extrabold focus:outline-none">
+          Simulados
+        </h1>
         <p className="text-sm text-muted">
           40 questões (8 Português, 5 Matemática, 3 Legislação, 24 Específicos), {EXAM.durationMinutes / 60}h. Nota = acertos × 100 ÷ 40; habilitado com nota ≥ {EXAM.cutoffScore}.
         </p>

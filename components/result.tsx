@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { QuestionView } from "./question-view";
 import { AREA_NAMES, EXAM } from "@/lib/exam";
 import { grade } from "@/lib/grading";
@@ -35,6 +35,11 @@ export const Result = ({
   onBack: () => void;
 }) => {
   const [filter, setFilter] = useState<"todas" | "erradas" | "branco">("todas");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // Abre depois de "Sim, finalizar" ou "Ver": o botão que tinha o foco sumiu, então o foco vai ao título.
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
   const questions = attempt.order.map((id) => bank[id]).filter(Boolean);
   const c = grade(questions, attempt.answers);
   const sortedTopics = Object.entries(c.byTopic).sort(
@@ -56,7 +61,7 @@ export const Result = ({
         ← Voltar aos simulados
       </button>
       <header className="space-y-2 card p-4">
-        <h1 className="font-display text-xl font-bold text-muted">Resultado — Simulado {attempt.mockExam}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold text-muted focus:outline-none">Resultado — Simulado {attempt.mockExam}</h1>
         <p className="font-display text-6xl font-extrabold tabular-nums text-accent">{formatScore(c.score)}</p>
         {c.qualified === null ? (
           <p className="rounded-xl border border-warning bg-warning/10 p-3 text-sm text-warning">

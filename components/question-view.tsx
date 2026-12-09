@@ -6,7 +6,13 @@ import type { RenderedQuestion } from "@/types";
 
 const LETTERS = ["A", "B", "C", "D", "E"] as const;
 
-/** Mostra uma questão. Com `revelar`, destaca gabarito e exibe o comentário. */
+/**
+ * Mostra uma questão. Com `reveal`, destaca o gabarito e exibe o comentário.
+ *
+ * A letra da alternativa entra no nome do rádio ("A) …"), porque o gabarito fala por letra; o
+ * círculo visível fica `aria-hidden` e a letra vai em `sr-only`, para não ser lida duas vezes.
+ * Com `reveal`, "(correta)" e "(sua resposta)" vão no nome também: a cor da borda não é anunciada.
+ */
 export const QuestionView = ({
   question,
   number,
@@ -62,6 +68,7 @@ export const QuestionView = ({
                 disabled={reveal || !onChoose}
                 onChange={() => onChoose?.(i)}
               />
+              <span className="sr-only">{LETTERS[i]})</span>{" "}
               <span
                 aria-hidden
                 className={`mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
@@ -77,6 +84,14 @@ export const QuestionView = ({
                 {LETTERS[i]}
               </span>
               <RichText inline className="pt-0.5" html={alt} />
+              {reveal && (i === question.answerKey || choice === i) && (
+                <>
+                  {" "}
+                  <span className="sr-only">
+                    {[i === question.answerKey && "(correta)", choice === i && "(sua resposta)"].filter(Boolean).join(" ")}
+                  </span>
+                </>
+              )}
             </label>
           );
         })}
