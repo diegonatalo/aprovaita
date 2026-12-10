@@ -11,3 +11,6 @@ mostra o que será substituído e pede confirmação.
 
 Se o navegador tiver progresso salvo por outra versão do app, ele não é migrado nem apagado em silêncio: um aviso
 oferece baixar uma cópia, e o dado só some quando você o descarta.
+
+Para apagar tudo o que o app guarda neste navegador (progresso, simulado em andamento, tema e a cópia para usar
+sem internet), use **Progresso → Apagar todos os dados**. O app pede confirmação e sugere exportar um backup antes.

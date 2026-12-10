@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { currentProgress, exportProgress, importProgress } from "@/hooks/use-progress";
 import { parseBackup, progressSummary } from "@/lib/progress";
 
 export const Backup = () => {
   const [message, setMessage] = useState("");
+  const titleId = useId();
 
   function exportData() {
     const blob = new Blob([exportProgress()], { type: "application/json" });
@@ -40,11 +41,14 @@ export const Backup = () => {
   }
 
   return (
-    <section className="space-y-3 card p-4">
-      <h2 className="font-bold">Backup do progresso</h2>
+    <section aria-labelledby={titleId} className="space-y-3 card p-4">
+      <h2 id={titleId} className="font-bold">
+        Backup do progresso
+      </h2>
       <p className="text-sm text-muted">
         O progresso fica só neste navegador. Exporte de vez em quando para não perder nada e para
-        levar ao celular. O arquivo leva os tópicos estudados, os questionários, o caderno de erros e os simulados.
+        levar ao celular. O arquivo leva os tópicos estudados, os questionários, o caderno de erros e os simulados
+        terminados (o simulado em andamento não entra).
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <button onClick={exportData} className="btn btn-primary">

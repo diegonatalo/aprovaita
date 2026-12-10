@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Backup } from "@/components/backup";
+import { EraseData } from "@/components/erase-data";
 import { ProgressPanel } from "@/components/progress-panel";
 import { listTopics } from "@/lib/content";
 
@@ -17,6 +18,7 @@ export default function Progress() {
       <h1 className="font-display text-3xl font-extrabold">Progresso</h1>
       <ProgressPanel topics={topics} />
       <Backup />
+      <EraseData />
     </div>
   );
 }

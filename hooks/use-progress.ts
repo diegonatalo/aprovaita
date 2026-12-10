@@ -137,6 +137,11 @@ export function importProgress(text: string): { ok: boolean; error?: string } {
   return { ok: true };
 }
 
+/** Avisa as telas depois que "Apagar todos os dados" removeu o progresso do navegador. */
+export function progressErased() {
+  notify();
+}
+
 export function clearProgress() {
   save(EMPTY_PROGRESS);
 }
