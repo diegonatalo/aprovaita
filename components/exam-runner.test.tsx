@@ -40,9 +40,10 @@ describe("ExamRunner", () => {
   it("responde, navega e grava o andamento a cada ação", async () => {
     render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
     expect(screen.getByText("Enunciado q1")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
+    expect(screen.getByRole("heading", { level: 1, name: "Simulado A — questão 1 de 3" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Anterior" })).toHaveAttribute("aria-disabled", "true");
 
-    await userEvent.click(screen.getByRole("radio", { name: "q1-a" }));
+    await userEvent.click(screen.getByRole("radio", { name: "A) q1-a" }));
     expect(screen.getByText(/1\/3 respondidas/)).toBeInTheDocument();
     expect(stored()?.answers).toEqual({ q1: 0 });
 
@@ -57,9 +58,21 @@ describe("ExamRunner", () => {
     expect(screen.getByRole("button", { name: "Marcada para revisar" })).toHaveAttribute("aria-pressed", "true");
     expect(stored()?.flagged).toEqual(["q1"]);
 
-    await userEvent.click(screen.getByRole("radio", { name: "q1-b" }));
+    await userEvent.click(screen.getByRole("radio", { name: "B) q1-b" }));
     await userEvent.click(screen.getByRole("button", { name: "Limpar resposta" }));
     expect(screen.getByText(/0\/3 respondidas/)).toBeInTheDocument();
+    // o botão sumiu: o foco volta para a alternativa A
+    expect(screen.getByRole("radio", { name: "A) q1-a" })).toHaveFocus();
+  });
+
+  it("na última questão, Próxima fica aria-disabled e mantém o foco", async () => {
+    render(<ExamRunner initial={session({ current: 2 })} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
+    const next = screen.getByRole("button", { name: "Próxima" });
+    expect(next).toHaveAttribute("aria-disabled", "true");
+    next.focus();
+    await userEvent.click(next);
+    expect(screen.getByText("Enunciado q3")).toBeInTheDocument();
+    expect(next).toHaveFocus();
   });
 
   it("retoma de onde parou", () => {
@@ -93,6 +106,7 @@ describe("ExamRunner", () => {
     expect(screen.getAllByRole("button", { name: "Continuar" })).toHaveLength(2);
     await userEvent.click(screen.getAllByRole("button", { name: "Continuar" })[1]);
     expect(screen.getByText("Enunciado q1")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /questão 1 de 3/ })).toHaveFocus();
   });
 
   it("quando o tempo acaba, finaliza sozinho", () => {

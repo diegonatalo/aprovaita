@@ -44,6 +44,23 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("MockExamApp", () => {
+  it("leva o foco ao título de cada tela: prova, resultado e de volta aos simulados", async () => {
+    store(session());
+    render(<MockExamApp index={index} info={{}} />);
+    const resume = screen.getByRole("button", { name: "Retomar" });
+    await waitFor(() => expect(resume).toBeEnabled());
+
+    await userEvent.click(resume);
+    expect(screen.getByRole("heading", { level: 1, name: "Simulado A — questão 1 de 2" })).toHaveFocus();
+
+    await userEvent.click(screen.getByRole("button", { name: "Finalizar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sim, finalizar" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Resultado — Simulado A" })).toHaveFocus();
+
+    await userEvent.click(screen.getByRole("button", { name: "← Voltar aos simulados" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Simulados" })).toHaveFocus();
+  });
+
   it("mostra a prova em andamento válida para retomar", async () => {
     store(session());
     render(<MockExamApp index={index} info={{}} />);

@@ -3,7 +3,7 @@ import { Backup } from "@/components/backup";
 import { ProgressPanel } from "@/components/progress-panel";
 import { listTopics } from "@/lib/content";
 
-export const metadata: Metadata = { alternates: { canonical: "/app/progresso" } };
+export const metadata: Metadata = { title: "Progresso", alternates: { canonical: "/app/progresso" } };
 
 export default function Progress() {
   const topics = listTopics().map((t) => ({

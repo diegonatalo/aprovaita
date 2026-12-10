@@ -1,15 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BankStatus } from "./bank-status";
 import { QuestionView } from "./question-view";
+import { blankNumbers, focusQuestion, missingText } from "./quiz-focus";
 import { AREA_NAMES } from "@/lib/exam";
 import { useBank } from "@/hooks/use-bank";
 import { recordMistakes, useProgress } from "@/hooks/use-progress";
 import type { TopicInfo } from "@/lib/bank";
 import type { Area, RenderedQuestion } from "@/types";
 
-/** Os textos das questões chegam por `useBank`; a página só traz os títulos dos tópicos. */
+/**
+ * Os textos das questões chegam por `useBank`; a página só traz os títulos dos tópicos.
+ *
+ * Foco: ao entrar em "Refazer erros" e ao voltar ao caderno, vai para o título da tela nova;
+ * depois de corrigir, para "Você acertou…". "Corrigir" fica sempre habilitado e, com questão em
+ * branco, diz quais faltam numa região `role="status"` e leva o foco à primeira.
+ */
 export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
   const { mistakes } = useProgress();
   const loaded = useBank();
@@ -19,6 +26,16 @@ export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
   const [practicing, setPracticing] = useState<RenderedQuestion[] | null>(null);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [graded, setGraded] = useState(false);
+  const [tried, setTried] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLParagraphElement>(null);
+  const pendingFocus = useRef<"heading" | "result" | null>(null);
+
+  useEffect(() => {
+    if (pendingFocus.current === "heading") containerRef.current?.querySelector<HTMLElement>("h1")?.focus();
+    if (pendingFocus.current === "result") resultRef.current?.focus();
+    pendingFocus.current = null;
+  }, [practicing, graded]);
 
   const fromNotebook = useMemo(() => {
     const ids = new Set(mistakes);
@@ -38,25 +55,43 @@ export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
     setPracticing(filtered);
     setAnswers(filtered.map(() => null));
     setGraded(false);
+    setTried(false);
+    pendingFocus.current = "heading";
+  }
+
+  function leave() {
+    setPracticing(null);
+    pendingFocus.current = "heading";
   }
 
   function gradePractice() {
     if (!practicing) return;
+    const blanks = blankNumbers(answers);
+    if (blanks.length > 0) {
+      setTried(true);
+      focusQuestion(containerRef.current, blanks[0] - 1);
+      return;
+    }
     recordMistakes(
       practicing.filter((q, i) => answers[i] !== q.answerKey).map((q) => q.id),
       practicing.filter((q, i) => answers[i] === q.answerKey).map((q) => q.id),
     );
+    pendingFocus.current = "result";
     setGraded(true);
   }
+
+  const heading = "font-display text-3xl font-extrabold focus:outline-none";
 
   if (practicing) {
     const correct = practicing.filter((q, i) => answers[i] === q.answerKey).length;
     return (
-      <div className="space-y-4">
-        <button onClick={() => setPracticing(null)} className="text-sm font-medium text-accent">
+      <div ref={containerRef} className="space-y-4">
+        <button onClick={leave} className="text-sm font-medium text-accent">
           ← Voltar ao caderno
         </button>
-        <h1 className="font-display text-3xl font-extrabold">Refazer erros</h1>
+        <h1 tabIndex={-1} className={heading}>
+          Refazer erros
+        </h1>
         {practicing.map((q, i) => (
           <QuestionView
             key={q.id}
@@ -68,17 +103,18 @@ export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
           />
         ))}
         {graded ? (
-          <p className="font-semibold">
+          <p ref={resultRef} tabIndex={-1} className="font-semibold focus:outline-none">
             Você acertou {correct} de {practicing.length}. As acertadas saíram do caderno de erros.
           </p>
         ) : (
-          <button
-            onClick={gradePractice}
-            disabled={answers.some((r) => r === null)}
-            className="btn btn-primary"
-          >
-            Corrigir
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button onClick={gradePractice} className="btn btn-primary">
+              Corrigir
+            </button>
+            <p role="status" className="text-sm font-medium text-warning">
+              {tried ? missingText(blankNumbers(answers)) : ""}
+            </p>
+          </div>
         )}
       </div>
     );
@@ -86,17 +122,21 @@ export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
 
   if (!bank) {
     return (
-      <div className="space-y-6">
-        <h1 className="font-display text-3xl font-extrabold">Caderno de erros</h1>
+      <div ref={containerRef} className="space-y-6">
+        <h1 tabIndex={-1} className={heading}>
+          Caderno de erros
+        </h1>
         <BankStatus state={loaded} onRetry={loaded.retry} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div ref={containerRef} className="space-y-6">
       <header>
-        <h1 className="font-display text-3xl font-extrabold">Caderno de erros</h1>
+        <h1 tabIndex={-1} className={heading}>
+          Caderno de erros
+        </h1>
         <p className="text-sm text-muted">
           {fromNotebook.length} questão(ões) errada(s). Acertar uma questão ao refazê-la a tira do caderno.
         </p>

@@ -2,7 +2,10 @@
 
 import type { QuestionMeta } from "@/types";
 
-/** Folha de respostas: um botão por questão, com estado (respondida, marcada para revisar, atual). */
+/**
+ * Folha de respostas: um botão por questão, com estado (respondida, marcada para revisar, atual).
+ * A respondida ganha um ✓ além da cor, para o estado não depender só dela (WCAG 1.4.1).
+ */
 export const AnswerSheet = ({
   questions,
   answers,
@@ -33,13 +36,18 @@ export const AnswerSheet = ({
               } ${i === current ? "ring-2 ring-accent" : ""}`}
             >
               {i + 1}
+              {answered && (
+                <span aria-hidden className="absolute bottom-0 right-1 text-[0.65rem] leading-tight">
+                  ✓
+                </span>
+              )}
               {isFlagged && <span aria-hidden className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-sun" />}
             </button>
           );
         })}
       </div>
       <p className="mt-3 text-xs text-muted">
-        Verde-petróleo: respondida · ponto coral: revisar depois · sem cor: em branco
+        ✓ no canto: respondida · ponto no alto: revisar depois · sem marca: em branco
       </p>
     </div>
   );

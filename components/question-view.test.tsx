@@ -22,6 +22,17 @@ const Controlled = () => {
 };
 
 describe("QuestionView", () => {
+  it("põe a letra no nome da alternativa e, ao revelar, diz a correta e a escolhida", () => {
+    const { rerender } = render(<Controlled />);
+    expect(screen.getByRole("radio", { name: "A) alt-a" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "E) alt-e" })).toBeInTheDocument();
+
+    rerender(<QuestionView question={question} number={1} choice={2} reveal />);
+    expect(screen.getByRole("radio", { name: "A) alt-a (correta)" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "C) alt-c (sua resposta)" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "B) alt-b" })).toBeInTheDocument();
+  });
+
   it("a mesma questão numa tela escondida não desmarca o rádio da tela visível (cacheComponents)", async () => {
     const user = userEvent.setup();
     render(

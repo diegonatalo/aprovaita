@@ -84,15 +84,21 @@ describe("ReviewApp", () => {
     await open();
     await userEvent.selectOptions(screen.getByLabelText("Área"), "portugues");
     await begin();
-    expect(screen.getByRole("heading", { name: "Refazer erros" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Refazer erros" })).toHaveFocus();
 
-    await userEvent.click(screen.getByRole("radio", { name: "p1-a" }));
-    expect(screen.getByRole("button", { name: "Corrigir" })).toBeDisabled();
-    await userEvent.click(screen.getByRole("radio", { name: "p2-a" }));
+    await userEvent.click(screen.getByRole("radio", { name: "A) p1-a" }));
     await userEvent.click(screen.getByRole("button", { name: "Corrigir" }));
-    expect(screen.getByText(/Você acertou 1 de 2/)).toBeInTheDocument();
+    // com questão em branco, diz qual falta e leva o foco até ela
+    expect(screen.getByRole("status")).toHaveTextContent("Falta responder a questão 2.");
+    expect(screen.getByRole("radio", { name: "A) p2-a" })).toHaveFocus();
+    expect(screen.queryByText(/Você acertou/)).toBeNull();
+
+    await userEvent.click(screen.getByRole("radio", { name: "A) p2-a" }));
+    await userEvent.click(screen.getByRole("button", { name: "Corrigir" }));
+    expect(screen.getByText(/Você acertou 1 de 2/)).toHaveFocus();
 
     await userEvent.click(screen.getByRole("button", { name: "← Voltar ao caderno" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Caderno de erros" })).toHaveFocus();
     expect(screen.getByText(/2 questão\(ões\) errada\(s\)/)).toBeInTheDocument();
     expect(screen.queryByText("Enunciado p1")).toBeNull();
   });

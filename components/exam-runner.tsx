@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AnswerSheet } from "./answer-sheet";
 import { ExamTimer } from "./exam-timer";
 import { QuestionView } from "./question-view";
+import { focusQuestion } from "./quiz-focus";
 import { grade } from "@/lib/grading";
 import { recordMistakes, saveAttempt } from "@/hooks/use-progress";
 import {
@@ -15,6 +16,13 @@ import {
 import { type ExamSession, type Attempt } from "@/lib/progress";
 import type { RenderedQuestion } from "@/types";
 
+/**
+ * A prova. Foco: ao começar, ao voltar da pausa e ao escolher uma questão na folha de respostas,
+ * vai para o título "Simulado A — questão N de 40"; ao limpar a resposta, para a alternativa A.
+ * "Anterior" e "Próxima" usam `aria-disabled` nas pontas, para o foco não cair no `<body>`.
+ * A barra do cronômetro é fixa: a altura dela vai para `--exam-bar`, que entra no
+ * `scroll-padding-top` (app/globals.css) e impede que ela cubra o foco.
+ */
 export const ExamRunner = ({
   initial,
   bank,
@@ -40,6 +48,10 @@ export const ExamRunner = ({
   const finishButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const questionRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const pendingFocus = useRef<"heading" | "choice" | null>("heading");
 
   // Estado mais recente para o intervalo e para finalizar (evita closures velhas).
   const last = useRef({ answers, flagged, current, remaining });
@@ -139,6 +151,34 @@ export const ExamRunner = ({
     [],
   );
 
+  // Foco pedido por uma ação, depois que a tela nova renderizou.
+  useEffect(() => {
+    if (pendingFocus.current === "heading") headingRef.current?.focus();
+    if (pendingFocus.current === "choice") focusQuestion(questionRef.current, 0);
+    pendingFocus.current = null;
+  });
+
+  // Altura da barra fixa do cronômetro (com o `top`), para o scroll-padding do <html>.
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const root = document.documentElement;
+    const update = () => {
+      const style = getComputedStyle(bar);
+      const stuck = style.position === "sticky";
+      root.style.setProperty("--exam-bar", stuck ? `${parseFloat(style.top) + bar.offsetHeight}px` : "0px");
+    };
+    update();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    observer?.observe(bar);
+    window.addEventListener("resize", update);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", update);
+      root.style.removeProperty("--exam-bar");
+    };
+  }, []);
+
   // Confirmação de finalizar: foco na opção segura, preso no diálogo; Esc fecha e devolve o foco.
   useEffect(() => {
     if (!confirming) return;
@@ -208,10 +248,19 @@ export const ExamRunner = ({
   const q = questions[current];
   const blank = questions.filter((x) => answers[x.id] == null).length;
   const isFlagged = flagged.includes(q.id);
+  const atStart = current === 0;
+  const atEnd = current === questions.length - 1;
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2 card p-3 md:top-4">
+      <h1 ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold focus:outline-none">
+        Simulado {initial.mockExam} — questão {current + 1} de {questions.length}
+      </h1>
+      {/* Em tela baixa (celular deitado, zoom de 200%) a barra rola com a página, senão cobre a questão. */}
+      <div
+        ref={barRef}
+        className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2 card p-3 md:top-4 [@media(max-height:500px)]:static"
+      >
         <ExamTimer remaining={remaining} paused={paused} onTogglePause={() => setPaused((p) => !p)} />
         <span className="text-sm text-muted">
           Simulado {initial.mockExam} · {questions.length - blank}/{questions.length} respondidas
@@ -250,13 +299,19 @@ export const ExamRunner = ({
       {paused ? (
         <div className="rounded-2xl border border-dashed border-border p-8 text-center">
           <p className="mb-3 font-semibold">Prova pausada</p>
-          <button onClick={() => setPaused(false)} className="btn btn-primary">
+          <button
+            onClick={() => {
+              pendingFocus.current = "heading";
+              setPaused(false);
+            }}
+            className="btn btn-primary"
+          >
             Continuar
           </button>
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[1fr_16rem]">
-          <div className="space-y-3">
+          <div ref={questionRef} className="space-y-3">
             <QuestionView
               question={q}
               number={current + 1}
@@ -266,15 +321,15 @@ export const ExamRunner = ({
             />
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={() => setCurrent((a) => Math.max(0, a - 1))}
-                disabled={current === 0}
+                onClick={() => !atStart && setCurrent((a) => Math.max(0, a - 1))}
+                aria-disabled={atStart}
                 className="btn btn-ghost"
               >
                 Anterior
               </button>
               <button
-                onClick={() => setCurrent((a) => Math.min(questions.length - 1, a + 1))}
-                disabled={current === questions.length - 1}
+                onClick={() => !atEnd && setCurrent((a) => Math.min(questions.length - 1, a + 1))}
+                aria-disabled={atEnd}
                 className="btn btn-ghost"
               >
                 Próxima
@@ -288,7 +343,10 @@ export const ExamRunner = ({
               </button>
               {answers[q.id] != null && (
                 <button
-                  onClick={() => setAnswers((r) => ({ ...r, [q.id]: null }))}
+                  onClick={() => {
+                    pendingFocus.current = "choice";
+                    setAnswers((r) => ({ ...r, [q.id]: null }));
+                  }}
                   className="btn btn-ghost text-muted"
                 >
                   Limpar resposta
@@ -313,6 +371,7 @@ export const ExamRunner = ({
                 flagged={flagged}
                 current={current}
                 onGo={(i) => {
+                  pendingFocus.current = "heading";
                   setCurrent(i);
                   setSheetOpen(false);
                 }}

@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript(STORAGE_KEYS.theme) }} />
       </head>
       <body className="min-h-screen">
-        <SkipLink className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-card focus:p-3" />
+        <SkipLink className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-card focus:p-3 focus:shadow-lg" />
         <RegisterServiceWorker />
         {children}
       </body>
