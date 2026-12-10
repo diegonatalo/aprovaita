@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { markSeen, TOPIC_PATH } from "./fixtures";
+
+const backupStatus = (page: Page) => page.getByRole("region", { name: "Backup do progresso" }).getByRole("status");
 
 test("exporta o progresso e importa em outro navegador", async ({ page, browser }, testInfo) => {
   await markSeen(page);
@@ -23,7 +25,7 @@ test("exporta o progresso e importa em outro navegador", async ({ page, browser 
   await fresh.goto("/app/progresso");
   fresh.once("dialog", (dialog) => dialog.accept());
   await fresh.getByLabel("Importar JSON (substitui o atual)").setInputFiles(file);
-  await expect(fresh.getByRole("status")).toHaveText("Progresso importado.");
+  await expect(backupStatus(fresh)).toHaveText("Progresso importado.");
 
   await fresh.goto(TOPIC_PATH);
   await expect(fresh.getByRole("button", { name: "Marcar como visto" })).toHaveAttribute("aria-pressed", "true");
@@ -39,7 +41,7 @@ test("recusa o backup de outro app sem apagar o progresso", async ({ page }) => 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify({ version: 2, assets: [], transactions: [], payouts: [], quotes: {}, paperTarget: null })),
   });
-  await expect(page.getByRole("status")).toHaveText(/não parece ser um backup de progresso do Aprovaita/);
+  await expect(backupStatus(page)).toHaveText(/não parece ser um backup de progresso do Aprovaita/);
 
   await page.goto(TOPIC_PATH);
   await expect(page.getByRole("button", { name: "Marcar como visto" })).toHaveAttribute("aria-pressed", "true");
@@ -52,7 +54,7 @@ test("recusa um arquivo que não é progresso", async ({ page }) => {
     mimeType: "application/json",
     buffer: Buffer.from('{"nada": true}'),
   });
-  await expect(page.getByRole("status")).not.toHaveText("Progresso importado.");
+  await expect(backupStatus(page)).not.toHaveText("Progresso importado.");
 });
 
 test("importar pede confirmação; cancelar mantém o progresso e o mesmo arquivo serve de novo", async ({ page }) => {
@@ -73,13 +75,13 @@ test("importar pede confirmação; cancelar mantém o progresso e o mesmo arquiv
     return dialog.dismiss();
   });
   await input.setInputFiles(empty);
-  await expect(page.getByRole("status")).toHaveText(/Importação cancelada/);
+  await expect(backupStatus(page)).toHaveText(/Importação cancelada/);
   expect(question).toContain("(1 tópico estudado,");
   expect(question).toContain("(0 tópicos estudados,");
 
   page.once("dialog", (dialog) => dialog.accept());
   await input.setInputFiles(empty);
-  await expect(page.getByRole("status")).toHaveText("Progresso importado.");
+  await expect(backupStatus(page)).toHaveText("Progresso importado.");
 
   await page.goto(TOPIC_PATH);
   await expect(page.getByRole("button", { name: "Marcar como visto" })).toHaveAttribute("aria-pressed", "false");
