@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { QuestionView } from "./question-view";
 import { AREA_NAMES, EXAM } from "@/lib/exam";
-import { grade } from "@/lib/grading";
+import { grade, questionsInOrder } from "@/lib/grading";
 import { formatScore, formatTime } from "@/lib/format";
 import type { TopicInfo } from "@/lib/bank";
 import type { Attempt } from "@/lib/progress";
@@ -40,7 +40,7 @@ export const Result = ({
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
-  const questions = attempt.order.map((id) => bank[id]).filter(Boolean);
+  const questions = questionsInOrder(bank, attempt.order);
   const c = grade(questions, attempt.answers);
   const sortedTopics = Object.entries(c.byTopic).sort(
     ([, a], [, b]) => a.correct / a.total - b.correct / b.total,

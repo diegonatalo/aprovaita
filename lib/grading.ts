@@ -3,6 +3,16 @@ import type { Area, Question } from "@/types";
 
 export type Answers = Record<string, number | null>;
 
+/**
+ * O id é de uma questão do banco? `id in bank` e `bank[id]` também acham o que vem do protótipo
+ * (`"constructor"`, `"toString"`), e os ids de um backup importado são texto qualquer.
+ */
+export const isInBank = (bank: Record<string, unknown>, id: string): boolean => Object.hasOwn(bank, id);
+
+/** As questões do banco na ordem dos ids; id que não é do banco fica de fora. */
+export const questionsInOrder = <Q>(bank: Record<string, Q>, ids: string[]): Q[] =>
+  ids.flatMap((id) => (isInBank(bank, id) ? [bank[id]] : []));
+
 export type Performance = {
   correct: number;
   total: number;

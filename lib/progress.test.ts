@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  BACKUP_TOO_BIG,
   EMPTY_PROGRESS,
+  MAX_BACKUP_BYTES,
   SCHEMA_VERSION,
   backupJson,
   isCurrentProgressText,
@@ -137,6 +139,11 @@ describe("parseBackup", () => {
 
   it("recusa JSON inválido", () => {
     expect(parseBackup("{")).toEqual({ ok: false, error: "JSON inválido." });
+  });
+
+  it("recusa texto acima do tamanho máximo sem ler o JSON", () => {
+    const big = JSON.stringify({ ...progress, mistakes: Array.from({ length: MAX_BACKUP_BYTES / 4 }, () => "q1") });
+    expect(parseBackup(big)).toEqual({ ok: false, error: BACKUP_TOO_BIG });
   });
 
   it("recusa arquivo de outro app, mesmo com a mesma versão", () => {

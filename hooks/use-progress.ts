@@ -61,7 +61,9 @@ function unreadableSnapshot(): string | null {
 
 const notify = () => listeners.forEach((f) => f());
 
-function save(p: Progress) {
+/** Grava o progresso; false se o navegador não deixou (armazenamento indisponível ou cheio). */
+function save(p: Progress): boolean {
+  let saved = false;
   try {
     // Sem migrar: o progresso que não dá para ler é guardado à parte antes da primeira gravação,
     // para a pessoa ver o aviso e baixar uma cópia. Se nem a cópia couber, nada é sobrescrito.
@@ -70,10 +72,12 @@ function save(p: Progress) {
       localStorage.setItem(STORAGE_KEYS.progressUnreadable, text);
     }
     localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(p));
+    saved = true;
   } catch {
     // armazenamento indisponível ou cheio: o progresso não persiste
   }
   notify();
+  return saved;
 }
 
 function subscribe(f: () => void) {
@@ -133,7 +137,9 @@ export function currentProgress(): Progress {
 export function importProgress(text: string): { ok: boolean; error?: string } {
   const result = parseBackup(text);
   if (!result.ok) return { ok: false, error: result.error };
-  save(result.progress);
+  if (!save(result.progress)) {
+    return { ok: false, error: "Não deu para gravar o backup neste navegador (armazenamento cheio ou bloqueado). O progresso anterior continua." };
+  }
   return { ok: true };
 }
 

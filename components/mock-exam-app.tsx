@@ -6,6 +6,7 @@ import { ExamRunner } from "./exam-runner";
 import { Result } from "./result";
 import { AREA_NAMES, SUBAREA_NAMES, EXAM } from "@/lib/exam";
 import { formatDate, formatScore, formatTime } from "@/lib/format";
+import { isInBank } from "@/lib/grading";
 import { durationSeconds, gaps, buildMockExam } from "@/lib/mock-exam";
 import { useBank } from "@/hooks/use-bank";
 import { useProgress } from "@/hooks/use-progress";
@@ -58,7 +59,7 @@ export const MockExamApp = ({
   // A prova usa o banco baixado, que pode ser de outra versão que o índice desta página (HTML e
   // `/app/questoes` guardados em momentos diferentes): com o banco pronto, ele decide.
   const resumable =
-    !!examSession && examSession.order.some((id) => (ready ? id in bank : ids.has(id)));
+    !!examSession && examSession.order.some((id) => (ready ? isInBank(bank, id) : ids.has(id)));
 
   function start(which: "A" | "B") {
     const origin = ORIGIN[which];

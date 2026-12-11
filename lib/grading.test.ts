@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXAM } from "@/lib/exam";
-import { grade } from "@/lib/grading";
+import { grade, isInBank, questionsInOrder } from "@/lib/grading";
 import type { Area, Question } from "@/types";
 
 const question = (
@@ -68,5 +68,20 @@ describe("grade", () => {
 
   it("sem questões a nota é zero", () => {
     expect(grade([], {}).score).toBe(0);
+  });
+});
+
+describe("questionsInOrder", () => {
+  const bank = { a: question("a", 0), b: question("b", 1) };
+
+  it("devolve as questões na ordem dos ids e pula o que não é do banco", () => {
+    expect(questionsInOrder(bank, ["b", "sumiu", "a"]).map((q) => q.id)).toEqual(["b", "a"]);
+  });
+
+  it("ids do protótipo vindos de um backup não viram questão", () => {
+    const ids = ["constructor", "toString", "__proto__", "hasOwnProperty"];
+    expect(questionsInOrder(bank, ids)).toEqual([]);
+    expect(ids.some((id) => isInBank(bank, id))).toBe(false);
+    expect(isInBank(bank, "a")).toBe(true);
   });
 });

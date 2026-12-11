@@ -9,7 +9,8 @@ type Node = { type: string; children?: Node[] };
 type Element = Node & { type: "element"; tagName: string; properties: Record<string, unknown>; children: Node[] };
 
 const isElement = (n: Node): n is Element => n.type === "element";
-const SAFE_URL = /^(https?:|mailto:|#|\/)/i;
+// `/caminho` sim, `//outro-site` não: o navegador abre o segundo como `https://outro-site`.
+const SAFE_URL = /^(https?:|mailto:|#|\/(?!\/))/i;
 
 /** Ajustes que o antigo componente react-markdown fazia: tabela com rolagem, caixa de seleção e links seguros. */
 function adjust(node: Node) {

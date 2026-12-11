@@ -184,12 +184,20 @@ export const backupJson = (p: Progress) => JSON.stringify({ app: BACKUP_APP, ...
 const NOT_BACKUP = "Arquivo não parece ser um backup de progresso do Aprovaita.";
 
 /**
+ * Tamanho máximo do backup: um backup de verdade tem poucas dezenas de KB e o `localStorage`
+ * guarda uns 5 MB. Acima disso, ler o arquivo só serve para travar a aba.
+ */
+export const MAX_BACKUP_BYTES = 2_000_000;
+export const BACKUP_TOO_BIG = "Arquivo grande demais para ser um backup do Aprovaita (máximo de 2 MB).";
+
+/**
  * Lê um backup exportado; devolve o progresso ou o motivo da recusa. Confere o app, a versão e
  * cada registro: um arquivo de outro app, de outra versão ou com dado quebrado é recusado
  * inteiro, e o progresso salvo fica como está. Backups de antes do campo `app` são aceitos
  * quando o formato inteiro bate.
  */
 export function parseBackup(text: string): { ok: true; progress: Progress } | { ok: false; error: string } {
+  if (text.length > MAX_BACKUP_BYTES) return { ok: false, error: BACKUP_TOO_BIG };
   let raw: unknown;
   try {
     raw = JSON.parse(text);
