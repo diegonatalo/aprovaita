@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { currentProgress, exportProgress, importProgress } from "@/hooks/use-progress";
-import { parseBackup, progressSummary } from "@/lib/progress";
+import { BACKUP_TOO_BIG, MAX_BACKUP_BYTES, parseBackup, progressSummary } from "@/lib/progress";
 
 export const Backup = () => {
   const [message, setMessage] = useState("");
@@ -22,6 +22,11 @@ export const Backup = () => {
     // Limpa a escolha: escolher o mesmo arquivo de novo volta a disparar a importação.
     input.value = "";
     if (!file) return;
+    // Confere antes de ler: ler um arquivo enorme trava a aba.
+    if (file.size > MAX_BACKUP_BYTES) {
+      setMessage(BACKUP_TOO_BIG);
+      return;
+    }
     const text = await file.text();
     const parsed = parseBackup(text);
     if (!parsed.ok) {

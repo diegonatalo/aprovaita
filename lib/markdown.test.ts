@@ -29,6 +29,12 @@ describe("markdownToHtml", () => {
     expect(markdownToHtml("[ok](https://exemplo.com)")).toContain('href="https://exemplo.com"');
   });
 
+  it("aceita caminho do próprio site, mas não endereço relativo ao protocolo (//outro-site)", () => {
+    expect(markdownToHtml("[aqui](/app/simulados)")).toContain('href="/app/simulados"');
+    expect(markdownToHtml("[x](//outro-site.com/a)")).toContain('href=""');
+    expect(markdownToHtml("[x](//outro-site.com/a)")).not.toContain("outro-site");
+  });
+
   it("no modo inline, tira os parágrafos", () => {
     expect(markdownToHtml("só *isso*", { inline: true })).toBe("só <em>isso</em>");
   });

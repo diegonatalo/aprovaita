@@ -7,6 +7,7 @@ import type { RenderedQuestion } from "@/types";
 import { MockExamApp } from "./mock-exam-app";
 
 const SESSION_KEY = "aprovaita:exam-session:v1";
+const PROGRESS_KEY = "aprovaita:progress:v1";
 
 const questions: RenderedQuestion[] = ["q1", "q2"].map((id) => ({
   id,
@@ -119,6 +120,38 @@ describe("MockExamApp", () => {
     expect(await screen.findByText(/não existem mais no banco atual/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retomar" })).toBeNull();
     expect(screen.getByRole("button", { name: "Descartar" })).toBeInTheDocument();
+  });
+
+  it("simulado de um backup com id que não é do banco (\"constructor\") abre o resultado só com as questões do banco", async () => {
+    const attempt = {
+      id: "t1",
+      mockExam: "A",
+      startedAt: "2026-03-01T10:00:00.000Z",
+      seconds: 60,
+      order: ["q1", "constructor", "toString", "__proto__"],
+      answers: { q1: 0 },
+      correct: 1,
+      total: 1,
+      score: 100,
+      partial: true,
+      qualified: null,
+      byArea: { portugues: { correct: 1, total: 1 } },
+    };
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ version: 2, topics: {}, quizzes: {}, mistakes: [], attempts: [attempt] }));
+    render(<MockExamApp index={index} info={{}} />);
+    const see = screen.getByRole("button", { name: "Ver" });
+    await waitFor(() => expect(see).toBeEnabled());
+
+    await userEvent.click(see);
+    expect(screen.getByRole("heading", { level: 1, name: "Resultado — Simulado A" })).toBeInTheDocument();
+    expect(screen.getByText("Enunciado q1")).toBeInTheDocument();
+  });
+
+  it("prova em andamento com id do protótipo (\"constructor\") não conta como questão do banco", async () => {
+    store(session({ order: ["constructor", "toString"] }));
+    render(<MockExamApp index={index} info={{}} />);
+    expect(await screen.findByText(/não existem mais no banco atual/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retomar" })).toBeNull();
   });
 
   it("a prova finalizada em outra aba some desta", () => {

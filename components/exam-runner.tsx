@@ -5,7 +5,7 @@ import { AnswerSheet } from "./answer-sheet";
 import { ExamTimer } from "./exam-timer";
 import { QuestionView } from "./question-view";
 import { focusQuestion } from "./quiz-focus";
-import { grade } from "@/lib/grading";
+import { grade, questionsInOrder } from "@/lib/grading";
 import { recordMistakes, saveAttempt } from "@/hooks/use-progress";
 import {
   clearExamSession,
@@ -36,7 +36,7 @@ export const ExamRunner = ({
   onExit: () => void;
 }) => {
   const confirmTextId = useId();
-  const questions = initial.order.map((id) => bank[id]).filter(Boolean);
+  const questions = questionsInOrder(bank, initial.order);
   const [answers, setAnswers] = useState(initial.answers);
   const [flagged, setFlagged] = useState(initial.flagged);
   const [current, setCurrent] = useState(Math.min(initial.current, questions.length - 1));

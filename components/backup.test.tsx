@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearProgress, exportProgress, setTopicStatus } from "@/hooks/use-progress";
-import { backupJson, EMPTY_PROGRESS } from "@/lib/progress";
+import { backupJson, EMPTY_PROGRESS, MAX_BACKUP_BYTES } from "@/lib/progress";
 import { Backup } from "./backup";
 
 const backupFile = () =>
@@ -48,6 +48,33 @@ describe("Backup", () => {
     choose(backupFile());
 
     expect(await screen.findByRole("status")).toHaveTextContent("Importação cancelada.");
+    expect(topics()).toEqual({ "a/b": "seen" });
+  });
+
+  it("arquivo grande demais é recusado antes de ser lido", async () => {
+    const confirm = vi.spyOn(window, "confirm");
+    render(<Backup />);
+    const file = backupFile();
+    Object.defineProperty(file, "size", { value: MAX_BACKUP_BYTES + 1 });
+    const read = vi.spyOn(file, "text");
+    choose(file);
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Arquivo grande demais");
+    expect(read).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
+    expect(topics()).toEqual({ "a/b": "seen" });
+  });
+
+  it("avisa quando o navegador não deixa gravar o backup, em vez de dizer que importou", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("cheio", "QuotaExceededError");
+    });
+    render(<Backup />);
+    choose(backupFile());
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Não deu para gravar o backup");
+    vi.restoreAllMocks();
     expect(topics()).toEqual({ "a/b": "seen" });
   });
 
