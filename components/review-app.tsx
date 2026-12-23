@@ -45,10 +45,12 @@ export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
   const availableTopics = [...new Set(fromNotebook.map((q) => `${q.area}/${q.topicSlug}`))].filter(
     (k) => area === "all" || k.startsWith(`${area}/`),
   );
+  // O tópico escolhido some da lista quando a última questão dele sai do caderno: aí não filtra mais.
+  const activeTopic = availableTopics.includes(topic) ? topic : "all";
   const filtered = fromNotebook.filter(
     (q) =>
       (area === "all" || q.area === area) &&
-      (topic === "all" || `${q.area}/${q.topicSlug}` === topic),
+      (activeTopic === "all" || `${q.area}/${q.topicSlug}` === activeTopic),
   );
 
   function begin() {
@@ -60,6 +62,9 @@ export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
   }
 
   function leave() {
+    // Acertou tudo do filtro: volta a mostrar o caderno inteiro, em vez de parecer vazio.
+    if (filtered.length === 0) setArea("all");
+    setTopic(activeTopic);
     setPracticing(null);
     pendingFocus.current = "heading";
   }
@@ -164,7 +169,7 @@ export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
         <label className="text-sm">
           <span className="mb-1 block text-muted">Tópico</span>
           <select
-            value={topic}
+            value={activeTopic}
             onChange={(e) => setTopic(e.target.value)}
             className="field max-w-xs"
           >
