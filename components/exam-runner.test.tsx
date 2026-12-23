@@ -174,6 +174,49 @@ describe("ExamRunner", () => {
     expect(stored()?.startedAt).toBe("2026-03-02T10:00:00.000Z");
   });
 
+  // Outra aba gravou a sessão; com `event`, o navegador já avisou esta.
+  const saveElsewhere = (over: Partial<ExamSession>, event = true) =>
+    act(() => {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ ...stored(), ...over }));
+      if (event) window.dispatchEvent(new StorageEvent("storage", { key: SESSION_KEY }));
+    });
+
+  it("mostra a resposta dada na mesma prova em outra aba", () => {
+    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
+    saveElsewhere({ answers: { q1: 3 }, flagged: ["q2"] });
+    expect(screen.getByRole("radio", { name: "D) q1-d" })).toBeChecked();
+    expect(screen.getByText(/1\/3 respondidas/)).toBeInTheDocument();
+    expect(stored()).toMatchObject({ answers: { q1: 3 }, flagged: ["q2"] });
+  });
+
+  it("responder aqui não apaga o que a outra aba gravou, mesmo sem o aviso do navegador", async () => {
+    render(<ExamRunner initial={session({ answers: { q3: 0 } })} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
+    saveElsewhere({ answers: { q2: 1, q3: null }, flagged: ["q3"] }, false);
+    await userEvent.click(screen.getByRole("radio", { name: "A) q1-a" }));
+    expect(stored()).toMatchObject({ answers: { q1: 0, q2: 1, q3: null }, flagged: ["q3"] });
+    expect(screen.getByText(/2\/3 respondidas/)).toBeInTheDocument();
+  });
+
+  it("finalizar corrige as respostas das duas abas", async () => {
+    const onFinished = vi.fn();
+    render(<ExamRunner initial={session()} bank={bank} onFinished={onFinished} onExit={vi.fn()} />);
+    await userEvent.click(screen.getByRole("radio", { name: "A) q1-a" }));
+    await userEvent.click(screen.getByRole("button", { name: "Finalizar" }));
+    saveElsewhere({ answers: { q1: 0, q2: 1 } }, false);
+    await userEvent.click(screen.getByRole("button", { name: "Sim, finalizar" }));
+    expect(onFinished).toHaveBeenCalledWith(expect.objectContaining({ correct: 2, answers: { q1: 0, q2: 1 } }));
+  });
+
+  it("a questão da outra aba não muda a daqui, e gravar daqui não muda a de lá", async () => {
+    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
+    saveElsewhere({ current: 2 });
+    expect(screen.getByText("Enunciado q1")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "A) q1-a" }));
+    expect(stored()?.current).toBe(2);
+    await userEvent.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(stored()?.current).toBe(1);
+  });
+
   it("o cronômetro não ressuscita a sessão apagada por outra aba", () => {
     vi.useFakeTimers();
     render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);

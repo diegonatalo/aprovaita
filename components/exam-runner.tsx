@@ -13,7 +13,7 @@ import {
   readExamSession,
   saveExamSession,
 } from "@/hooks/use-exam-session";
-import { type ExamSession, type Attempt } from "@/lib/progress";
+import { mergeExamEdits, type ExamSession, type Attempt } from "@/lib/progress";
 import type { RenderedQuestion } from "@/types";
 
 /**
@@ -58,6 +58,9 @@ export const ExamRunner = ({
   useEffect(() => {
     last.current = { answers, flagged, current, remaining };
   });
+  // O andamento em comum com o que está salvo (`current` é o último que esta aba gravou): a
+  // diferença para `last` é o que esta aba mudou.
+  const base = useRef({ answers: initial.answers, flagged: initial.flagged, current });
   // Sem nenhuma questão no banco carregado, a prova nem começa: não grava nem finaliza.
   const closed = useRef(questions.length === 0);
   // Esta aba já gravou a sessão: se ela sumir ou virar outra prova, foi outra aba que mexeu.
@@ -74,24 +77,41 @@ export const ExamRunner = ({
     setEndedElsewhere(true);
   }
 
+  /** Traz as respostas e as marcas que outra aba gravou nesta mesma prova. */
+  function pull() {
+    const stored = readExamSession();
+    if (!stored) return;
+    const merged = mergeExamEdits(base.current, last.current, stored);
+    base.current = { ...base.current, answers: stored.answers, flagged: stored.flagged };
+    last.current = { ...last.current, ...merged };
+    setAnswers(merged.answers);
+    setFlagged(merged.flagged);
+  }
+
   function persist() {
     if (closed.current) return;
     if (!isMine()) return endElsewhere();
+    pull();
     const u = last.current;
+    const moved = u.current !== base.current.current;
     const saved = saveExamSession({
       ...initial,
       answers: u.answers,
       flagged: u.flagged,
-      current: u.current,
+      // Cada aba tem a sua questão aberta: só grava a daqui quando ela muda.
+      current: moved ? u.current : (readExamSession()?.current ?? u.current),
       remainingSeconds: u.remaining,
     });
-    if (saved) wrote.current = true;
+    if (!saved) return;
+    wrote.current = true;
+    base.current = { answers: u.answers, flagged: u.flagged, current: u.current };
   }
 
   function finish() {
     if (closed.current) return;
     // Finalizada ou descartada em outra aba: não grava uma segunda tentativa da mesma prova.
     if (!isMine()) return endElsewhere();
+    pull();
     closed.current = true;
     const u = last.current;
     const c = grade(questions, u.answers);
@@ -141,11 +161,13 @@ export const ExamRunner = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answers, flagged, current, paused]);
 
-  // Outra aba finalizou, descartou ou começou outra prova.
+  // Outra aba respondeu, finalizou, descartou ou começou outra prova.
   useEffect(
     () =>
       onExamSessionChangedElsewhere(() => {
-        if (!closed.current && !isMine()) endElsewhere();
+        if (closed.current) return;
+        if (isMine()) pull();
+        else endElsewhere();
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],

@@ -18,7 +18,11 @@ beforeEach(() => {
   clearProgress();
   setTopicStatus("a/b", "seen");
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+});
 
 describe("Backup", () => {
   it("pede confirmação dizendo o que será substituído e importa", async () => {
@@ -85,6 +89,20 @@ describe("Backup", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent("JSON inválido.");
     expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("o nome do arquivo leva a data local, mesmo depois das 21h (já amanhã em UTC)", () => {
+    vi.stubEnv("TZ", "America/Sao_Paulo");
+    vi.useFakeTimers({ now: new Date("2026-03-02T01:30:00.000Z") });
+    // o jsdom não implementa os dois
+    Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} });
+    let name = "";
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      name = this.download;
+    });
+    render(<Backup />);
+    fireEvent.click(screen.getByRole("button", { name: "Exportar JSON" }));
+    expect(name).toBe("aprovaita-progresso-2026-03-01.json");
   });
 
   it("limpa a escolha, para aceitar o mesmo arquivo de novo", async () => {

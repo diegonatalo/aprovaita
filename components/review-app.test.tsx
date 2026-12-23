@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetBankForTests } from "@/hooks/use-bank";
@@ -101,5 +101,29 @@ describe("ReviewApp", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Caderno de erros" })).toHaveFocus();
     expect(screen.getByText(/2 questão\(ões\) errada\(s\)/)).toBeInTheDocument();
     expect(screen.queryByText("Enunciado p1")).toBeNull();
+  });
+
+  it("acertar tudo do filtro solta o filtro: o caderno mostra o que falta", async () => {
+    await open();
+    await userEvent.selectOptions(screen.getByLabelText("Área"), "portugues");
+    await userEvent.selectOptions(screen.getByLabelText("Tópico"), "portugues/crase");
+    await begin();
+    await userEvent.click(screen.getByRole("radio", { name: "A) p1-a" }));
+    await userEvent.click(screen.getByRole("radio", { name: "B) p2-b" }));
+    await userEvent.click(screen.getByRole("button", { name: "Corrigir" }));
+    await userEvent.click(screen.getByRole("button", { name: "← Voltar ao caderno" }));
+
+    expect(screen.getByText("Enunciado m1")).toBeInTheDocument();
+    expect(screen.getByLabelText("Área")).toHaveDisplayValue("Todas");
+    expect(screen.getByLabelText("Tópico")).toHaveDisplayValue("Todos");
+    expect(screen.getByRole("button", { name: "Refazer só os erros (1)" })).toBeEnabled();
+  });
+
+  it("o tópico escolhido que sai do caderno deixa de filtrar", async () => {
+    await open();
+    await userEvent.selectOptions(screen.getByLabelText("Tópico"), "portugues/crase");
+    act(() => recordMistakes([], ["p1", "p2"]));
+    expect(screen.getByLabelText("Tópico")).toHaveDisplayValue("Todos");
+    expect(screen.getByText("Enunciado m1")).toBeInTheDocument();
   });
 });
