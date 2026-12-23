@@ -111,6 +111,30 @@ export function parseExamSession(raw: unknown): ExamSession | null {
   };
 }
 
+/** O que a pessoa muda durante a prova e que duas abas podem mudar ao mesmo tempo. */
+type ExamEdits = Pick<ExamSession, "answers" | "flagged">;
+
+/**
+ * Junta o que esta aba mudou desde `base` (o último andamento em comum) com o que está salvo.
+ * Onde esta aba não mexeu, vale o salvo; se as duas mudaram a mesma questão, vale esta, que é
+ * a mudança mais nova. Sem diferença, devolve os mesmos objetos de `mine`.
+ */
+export function mergeExamEdits(base: ExamEdits, mine: ExamEdits, stored: ExamEdits): ExamEdits {
+  const answers = { ...stored.answers };
+  for (const [id, answer] of Object.entries(mine.answers)) {
+    if (answer !== (base.answers[id] ?? null)) answers[id] = answer;
+  }
+  const flagged = [
+    ...stored.flagged.filter((id) => mine.flagged.includes(id) || !base.flagged.includes(id)),
+    ...mine.flagged.filter((id) => !stored.flagged.includes(id) && !base.flagged.includes(id)),
+  ];
+  const sameAnswers = Object.keys({ ...answers, ...mine.answers }).every(
+    (id) => (answers[id] ?? null) === (mine.answers[id] ?? null),
+  );
+  const sameFlagged = flagged.length === mine.flagged.length && flagged.every((id) => mine.flagged.includes(id));
+  return { answers: sameAnswers ? mine.answers : answers, flagged: sameFlagged ? mine.flagged : flagged };
+}
+
 export const topicKey = (area: string, slug: string) => `${area}/${slug}`;
 
 const updateMistakes = (mistakes: string[], wrongIds: string[], correctIds: string[]) => {

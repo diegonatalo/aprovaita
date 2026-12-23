@@ -6,6 +6,7 @@ import {
   SCHEMA_VERSION,
   backupJson,
   isCurrentProgressText,
+  mergeExamEdits,
   type Progress,
   parseBackup,
   parseExamSession,
@@ -169,5 +170,31 @@ describe("parseBackup", () => {
     const withoutAttempts: Partial<typeof progress> = { ...progress };
     delete withoutAttempts.attempts;
     expect(parseBackup(JSON.stringify(withoutAttempts)).ok).toBe(false);
+  });
+});
+
+describe("mergeExamEdits", () => {
+  const base = { answers: { q1: 0, q2: 1 }, flagged: ["q1", "q2"] };
+
+  it("junta as mudanças das duas abas, inclusive resposta limpa e marca retirada", () => {
+    const mine = { answers: { q1: 3, q2: 1, q3: 2 }, flagged: ["q2", "q3"] };
+    const stored = { answers: { q1: 0, q2: null, q4: 4 }, flagged: ["q1", "q4"] };
+    expect(mergeExamEdits(base, mine, stored)).toEqual({
+      answers: { q1: 3, q2: null, q3: 2, q4: 4 },
+      flagged: ["q4", "q3"],
+    });
+  });
+
+  it("na mesma questão, vale a mudança desta aba", () => {
+    const mine = { ...base, answers: { q1: 3, q2: null } };
+    const stored = { ...base, answers: { q1: 4, q2: 2 } };
+    expect(mergeExamEdits(base, mine, stored).answers).toEqual({ q1: 3, q2: null });
+  });
+
+  it("sem nada novo, devolve os mesmos objetos", () => {
+    const mine = { answers: { q1: 0, q2: 1, q3: null }, flagged: ["q2", "q1"] };
+    const merged = mergeExamEdits(base, mine, base);
+    expect(merged.answers).toBe(mine.answers);
+    expect(merged.flagged).toBe(mine.flagged);
   });
 });

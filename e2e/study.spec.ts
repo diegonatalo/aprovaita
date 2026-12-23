@@ -102,6 +102,31 @@ test("a mesma prova em duas abas grava uma tentativa só", async ({ page, contex
   await other.close();
 });
 
+test("respostas dadas na mesma prova em duas abas ficam todas salvas", async ({ page, context }) => {
+  await page.goto("/app/simulado");
+  await page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Simulado A — questões autorais" }) })
+    .getByRole("button", { name: /^Iniciar/ })
+    .click();
+  await expect(page.getByRole("button", { name: "Finalizar" })).toBeVisible();
+
+  const other = await context.newPage();
+  await other.goto("/app/simulado");
+  await other.getByRole("button", { name: "Retomar" }).click();
+  await other.getByRole("button", { name: "Próxima" }).click();
+  await other.getByRole("group").first().getByRole("radio").nth(1).check({ force: true });
+  await expect(page.getByText(/1\/\d+ respondidas/)).toBeVisible();
+
+  await page.getByRole("group").first().getByRole("radio").first().check({ force: true });
+  await expect(page.getByText(/2\/\d+ respondidas/)).toBeVisible();
+  await expect(other.getByText(/2\/\d+ respondidas/)).toBeVisible();
+  await other.close();
+
+  await page.reload();
+  await expect(page.getByText(/2\/\d+ respondidas/)).toBeVisible();
+});
+
 test("refazer um erro marca o rádio mesmo com o quiz do tópico escondido no DOM", async ({ page }) => {
   const answers = quizAnswers();
   await page.goto(TOPIC_PATH);
