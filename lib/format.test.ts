@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatScore, formatTime } from "@/lib/format";
+import { formatScore, formatTime, localDay } from "@/lib/format";
 
 describe("formatTime", () => {
   it("formata segundos como HH:MM:SS", () => {
@@ -20,5 +20,12 @@ describe("formatScore", () => {
     expect(formatScore(72.5)).toBe("72,5");
     expect(formatScore(100)).toBe("100,0");
     expect(formatScore(0)).toBe("0,0");
+  });
+});
+
+describe("localDay", () => {
+  it("usa o dia local, com dois dígitos no mês e no dia", () => {
+    expect(localDay(new Date(2026, 2, 1, 23, 59))).toBe("2026-03-01");
+    expect(localDay(new Date(2026, 11, 31, 0, 0))).toBe("2026-12-31");
   });
 });

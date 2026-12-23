@@ -11,3 +11,9 @@ export const formatScore = (n: number) => n.toFixed(1).replace(".", ",");
 
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+
+/** O dia no fuso de quem usa, como "AAAA-MM-DD" (`toISOString` dá o de UTC, que vira às 21h de Brasília). */
+export const localDay = (date: Date) => {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+};

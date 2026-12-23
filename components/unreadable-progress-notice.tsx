@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { discardUnreadableProgress, useUnreadableProgress } from "@/hooks/use-progress";
+import { localDay } from "@/lib/format";
 
 /**
  * Progresso salvo que esta versão não lê (outra versão ou dado danificado). Não há migração:
@@ -16,7 +17,7 @@ export const UnreadableProgressNotice = () => {
     const blob = new Blob([text ?? ""], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `aprovaita-progresso-nao-lido-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `aprovaita-progresso-nao-lido-${localDay(new Date())}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   }

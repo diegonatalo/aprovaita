@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { currentProgress, exportProgress, importProgress } from "@/hooks/use-progress";
+import { localDay } from "@/lib/format";
 import { BACKUP_TOO_BIG, MAX_BACKUP_BYTES, parseBackup, progressSummary } from "@/lib/progress";
 
 export const Backup = () => {
@@ -12,7 +13,7 @@ export const Backup = () => {
     const blob = new Blob([exportProgress()], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `aprovaita-progresso-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `aprovaita-progresso-${localDay(new Date())}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
