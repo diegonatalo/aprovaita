@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/site";
 import { AREAS, listTopics } from "@/lib/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+  // Sem lastModified: a hora do pedido diria ao buscador que tudo mudou a cada visita.
   const routes = [
     "/",
     "/app",
@@ -16,5 +16,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/privacidade",
     "/termos",
   ];
-  return routes.map((route) => ({ url: `${SITE_URL}${route}`, lastModified }));
+  return routes.map((route) => ({ url: `${SITE_URL}${route}` }));
 }
