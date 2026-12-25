@@ -29,7 +29,7 @@ export const AreaScreen = ({ area: a }: { area: Area }) => {
                 href={`/app/conteudo/${t.area}/${t.slug}`}
                 className="card card-link flex items-start justify-between gap-3 p-4"
               >
-                <span>
+                <span className="min-w-0 wrap-break-word">
                   {t.subarea && <span className="eyebrow block">{SUBAREA_NAMES[t.subarea]}</span>}
                   <span className="font-display text-[1.05rem] font-bold leading-snug">{t.title}</span>
                   <span className="mt-0.5 block text-sm text-muted">{t.summary}</span>

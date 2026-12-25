@@ -5,12 +5,26 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 
 // Tipos mínimos da árvore HAST, só o que os ajustes abaixo usam.
-type Node = { type: string; children?: Node[] };
+type Node = { type: string; value?: string; children?: Node[] };
 type Element = Node & { type: "element"; tagName: string; properties: Record<string, unknown>; children: Node[] };
 
 const isElement = (n: Node): n is Element => n.type === "element";
 // `/caminho` sim, `//outro-site` não: o navegador abre o segundo como `https://outro-site`.
 const SAFE_URL = /^(https?:|mailto:|#|\/(?!\/))/i;
+
+const textOf = (node: Node): string => node.value ?? (node.children ?? []).map(textOf).join("");
+
+const findAll = (node: Node, tagName: string): Element[] =>
+  (node.children ?? []).flatMap((child) => [
+    ...(isElement(child) && child.tagName === tagName ? [child] : []),
+    ...findAll(child, tagName),
+  ]);
+
+/** "Tabela: Conceito, Exemplo": o nome da caixa vem dos títulos das colunas. */
+const tableLabel = (table: Element) => {
+  const columns = findAll(table, "th").map((th) => textOf(th).trim()).filter(Boolean);
+  return columns.length ? `Tabela: ${columns.join(", ")}` : "Tabela";
+};
 
 /** Ajustes que o antigo componente react-markdown fazia: tabela com rolagem, caixa de seleção e links seguros. */
 function adjust(node: Node) {
@@ -29,7 +43,13 @@ function adjust(node: Node) {
       child.children = [{ type: "element", tagName: "label", properties: {}, children: child.children } as Element];
     }
     if (child.tagName === "table") {
-      const wrap: Element = { type: "element", tagName: "div", properties: { className: ["table-wrap"] }, children: [child] };
+      // A caixa rola para o lado: com foco e nome, o teclado chega às colunas em qualquer navegador.
+      const wrap: Element = {
+        type: "element",
+        tagName: "div",
+        properties: { className: ["table-wrap"], role: "region", ariaLabel: tableLabel(child), tabIndex: 0 },
+        children: [child],
+      };
       return wrap;
     }
     return child;
