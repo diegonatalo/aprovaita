@@ -8,7 +8,13 @@ Usa [Vitest](https://vitest.dev). Os testes cobrem o banco de questões (estrutu
 
 Para reexecutar ao salvar: `pnpm test:watch`.
 
-Os testes de ponta a ponta (Playwright, em `e2e/`) abrem o app no Chromium e percorrem os fluxos: marcar um tópico como visto, corrigir um quiz e ver o erro no caderno, retomar um simulado depois de recarregar, a mesma prova aberta em duas abas (sem perder respostas), exportar e importar o progresso (com confirmação), o aviso de progresso de outra versão ou danificado, apagar todos os dados, a landing levando ao app, os endereços antigos redirecionando para `/app`, o app funcionando sem internet depois da primeira visita, abrir as páginas sem erros (e a 404) e passar o [axe](https://github.com/dequelabs/axe-core) (WCAG 2.1, níveis A e AA) nas telas principais, numa área com tópicos vistos e dominados e no resultado do simulado reduzido, nos temas claro e escuro, sem rolagem lateral a 320 px e com o foco certo no simulado.
+Os testes de ponta a ponta (Playwright, em `e2e/`) abrem o app no Chromium e percorrem:
+
+- **Estudo:** marcar um tópico como visto, corrigir um quiz e ver o erro no caderno.
+- **Simulado:** retomar depois de recarregar e a mesma prova aberta em duas abas, sem perder respostas.
+- **Progresso:** exportar e importar (com confirmação), o aviso de progresso de outra versão ou danificado e apagar todos os dados.
+- **Navegação:** a landing levando ao app, os endereços antigos redirecionando para `/app`, o app sem internet depois da primeira visita, as páginas sem erros e a 404.
+- **Acessibilidade:** o [axe](https://github.com/dequelabs/axe-core) (WCAG 2.1, níveis A e AA) nas telas principais, numa área com tópicos vistos e dominados e no resultado do simulado reduzido, nos temas claro e escuro, sem rolagem lateral a 320 px e com o foco certo no simulado.
 
 ```bash
 pnpm exec playwright install chromium   # só na primeira vez
