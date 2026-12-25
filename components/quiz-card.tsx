@@ -27,6 +27,7 @@ export const QuizCard = ({
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const [graded, setGraded] = useState(false);
   const [tried, setTried] = useState(false);
+  const [saved, setSaved] = useState(true);
   const sectionRef = useRef<HTMLElement>(null);
   const resultRef = useRef<HTMLParagraphElement>(null);
   const pendingFocus = useRef<"result" | "first" | null>(null);
@@ -62,7 +63,8 @@ export const QuizCard = ({
     }
     const corrects = questions.filter((q, i) => answers[i] === q.answerKey).map((q) => q.id);
     const wrongs = questions.filter((q, i) => answers[i] !== q.answerKey).map((q) => q.id);
-    recordQuiz(topicKey, quiz, { correct: corrects.length, total: questions.length, data: new Date().toISOString() }, wrongs, corrects);
+    const result = { correct: corrects.length, total: questions.length, data: new Date().toISOString() };
+    setSaved(recordQuiz(topicKey, quiz, result, wrongs, corrects));
     pendingFocus.current = "result";
     setTried(false);
     setGraded(true);
@@ -97,7 +99,7 @@ export const QuizCard = ({
       {graded ? (
         <div className="flex flex-wrap items-center gap-3">
           <p ref={resultRef} tabIndex={-1} className="font-semibold focus:outline-none">
-            Você acertou {correct} de {questions.length}.
+            Você acertou {correct} de {questions.length}.{!saved && " O navegador não deixou salvar este resultado."}
           </p>
           <button onClick={redo} className="btn btn-ghost">
             Refazer

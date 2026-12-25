@@ -1,9 +1,11 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ExamSession } from "@/lib/progress";
+import { exportProgress } from "@/hooks/use-progress";
+import type { ExamSession, Progress } from "@/lib/progress";
 import type { RenderedQuestion } from "@/types";
 import { ExamRunner } from "./exam-runner";
+import { SaveFailedNotice } from "./save-failed-notice";
 
 const question = (id: string, answerKey: RenderedQuestion["answerKey"]): RenderedQuestion => ({
   id,
@@ -34,7 +36,10 @@ const SESSION_KEY = "aprovaita:exam-session:v1";
 const stored = () => JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null") as ExamSession | null;
 
 beforeEach(() => localStorage.clear());
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe("ExamRunner", () => {
   it("responde, navega e grava o andamento a cada ação", async () => {
@@ -96,6 +101,47 @@ describe("ExamRunner", () => {
       expect.objectContaining({ mockExam: "A", correct: 1, total: 3, order: ["q1", "q2", "q3"] }),
     );
     expect(stored()).toBeNull();
+  });
+
+  it("sem conseguir gravar a tentativa, mantém a prova salva, avisa e grava uma só ao finalizar de novo", async () => {
+    const PROGRESS_KEY = "aprovaita:progress:v1";
+    const setItem = Storage.prototype.setItem;
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key, value) {
+      if (key === PROGRESS_KEY) throw new DOMException("cheio", "QuotaExceededError");
+      setItem.call(this, key, value);
+    });
+    const finish = async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Finalizar" }));
+      await userEvent.click(screen.getByRole("button", { name: "Sim, finalizar" }));
+    };
+    const onFinished = vi.fn();
+    const screens = (key: string) => (
+      <>
+        <SaveFailedNotice />
+        <ExamRunner key={key} initial={session({ answers: { q1: 0, q2: 3 } })} bank={bank} onFinished={onFinished} onExit={vi.fn()} />
+      </>
+    );
+    const { rerender } = render(screens("1"));
+    // A região do aviso já existe antes da mensagem.
+    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+
+    await finish();
+    expect(onFinished).toHaveBeenCalledTimes(1);
+    expect(stored()?.answers).toEqual({ q1: 0, q2: 3 });
+    expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("Seu progresso não está sendo salvo");
+    expect(screen.getByRole("button", { name: "Exportar backup" })).toBeInTheDocument();
+    // O backup leva o que o navegador não gravou.
+    expect(JSON.parse(exportProgress())).toMatchObject({ mistakes: ["q2"], attempts: [{ mockExam: "A", correct: 1 }] });
+
+    full.mockRestore();
+    rerender(screens("2"));
+    await finish();
+    expect(stored()).toBeNull();
+    const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY)!) as Progress;
+    expect(saved.attempts).toHaveLength(1);
+    expect(saved.mistakes).toEqual(["q2"]);
+    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
   });
 
   it("pausar esconde a questão até continuar", async () => {

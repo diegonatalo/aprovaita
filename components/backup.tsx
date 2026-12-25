@@ -5,18 +5,19 @@ import { currentProgress, exportProgress, importProgress } from "@/hooks/use-pro
 import { localDay } from "@/lib/format";
 import { BACKUP_TOO_BIG, MAX_BACKUP_BYTES, parseBackup, progressSummary } from "@/lib/progress";
 
+/** Baixa o arquivo de backup (também usado pelo aviso de que nada está sendo salvo). */
+export const downloadBackup = () => {
+  const blob = new Blob([exportProgress()], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `aprovaita-progresso-${localDay(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
 export const Backup = () => {
   const [message, setMessage] = useState("");
   const titleId = useId();
-
-  function exportData() {
-    const blob = new Blob([exportProgress()], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `aprovaita-progresso-${localDay(new Date())}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
 
   async function importData(input: HTMLInputElement) {
     const file = input.files?.[0];
@@ -57,7 +58,7 @@ export const Backup = () => {
         terminados (o simulado em andamento não entra).
       </p>
       <div className="flex flex-wrap items-center gap-3">
-        <button onClick={exportData} className="btn btn-primary">
+        <button onClick={downloadBackup} className="btn btn-primary">
           Exportar JSON
         </button>
         <label className="cursor-pointer btn btn-ghost has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">

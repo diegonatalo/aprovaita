@@ -27,6 +27,7 @@ export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [graded, setGraded] = useState(false);
   const [tried, setTried] = useState(false);
+  const [saved, setSaved] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLParagraphElement>(null);
   const pendingFocus = useRef<"heading" | "result" | null>(null);
@@ -77,9 +78,11 @@ export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
       focusQuestion(containerRef.current, blanks[0] - 1);
       return;
     }
-    recordMistakes(
-      practicing.filter((q, i) => answers[i] !== q.answerKey).map((q) => q.id),
-      practicing.filter((q, i) => answers[i] === q.answerKey).map((q) => q.id),
+    setSaved(
+      recordMistakes(
+        practicing.filter((q, i) => answers[i] !== q.answerKey).map((q) => q.id),
+        practicing.filter((q, i) => answers[i] === q.answerKey).map((q) => q.id),
+      ),
     );
     pendingFocus.current = "result";
     setGraded(true);
@@ -109,7 +112,10 @@ export const ReviewApp = ({ info }: { info: Record<string, TopicInfo> }) => {
         ))}
         {graded ? (
           <p ref={resultRef} tabIndex={-1} className="font-semibold focus:outline-none">
-            Você acertou {correct} de {practicing.length}. As acertadas saíram do caderno de erros.
+            Você acertou {correct} de {practicing.length}.{" "}
+            {saved
+              ? "As acertadas saíram do caderno de erros."
+              : "O navegador não deixou salvar: o caderno de erros continua como estava."}
           </p>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
