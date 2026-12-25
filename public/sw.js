@@ -194,25 +194,31 @@ async function handle(event) {
   }
 }
 
-/** Baixa tudo o que o app precisa offline. Uma falha não impede a instalação: a tela fica para depois. */
-async function precache() {
+async function cacheShellFile(cache, path) {
+  try {
+    const response = await fetch(path);
+    if (response.ok) await cache.put(path, response);
+  } catch {
+    // offline: fica para a próxima visita
+  }
+}
+
+/**
+ * Baixa o que falta do que o app precisa offline: tudo, na instalação; depois, o que uma falha deixou
+ * de fora ou o "Apagar todos os dados" removeu. Uma falha não impede o resto.
+ */
+async function fillShell() {
   const cache = await caches.open(SHELL_CACHE);
+  const ifMissing = async (path, store) => ((await cache.match(path)) ? undefined : store(path));
   await Promise.all([
-    ...SHELL_PAGES.map((path) => cachePage(path)),
-    ...SHELL_FILES.map(async (path) => {
-      try {
-        const response = await fetch(path);
-        if (response.ok) await cache.put(path, response);
-      } catch {
-        // offline durante a instalação: fica para a próxima visita
-      }
-    }),
+    ...SHELL_PAGES.map((path) => ifMissing(path, cachePage)),
+    ...SHELL_FILES.map((path) => ifMissing(path, (file) => cacheShellFile(cache, file))),
   ]);
 }
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil(precache());
+  e.waitUntil(fillShell());
 });
 
 self.addEventListener("activate", (e) => {
@@ -225,10 +231,11 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-// O app avisa a cada tela aberta (inclusive pelo menu); o SW guarda o HTML dela para usar offline.
+// O app avisa a cada tela aberta (inclusive pelo menu); o SW guarda o HTML dela para usar offline
+// e completa as telas principais que faltarem.
 self.addEventListener("message", (e) => {
   const path = e.data && e.data.type === "page-view" ? pagePath(e.data.path, self.location.origin) : null;
-  if (path) e.waitUntil(cachePage(path));
+  if (path) e.waitUntil(cachePage(path).then(fillShell));
 });
 
 self.addEventListener("fetch", (e) => {

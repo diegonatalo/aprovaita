@@ -5,6 +5,7 @@ import { clearExamSession } from "@/hooks/use-exam-session";
 import { currentProgress, progressErased } from "@/hooks/use-progress";
 import { eraseAllData } from "@/lib/erase-data";
 import { progressSummary } from "@/lib/progress";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 export const EraseData = () => {
   const [message, setMessage] = useState("");
@@ -30,6 +31,8 @@ export const EraseData = () => {
     } finally {
       progressErased();
       clearExamSession();
+      // O navegador só avisa as outras abas; aqui, o aviso faz o `useTheme` voltar ao tema do sistema.
+      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEYS.theme }));
       setBusy(false);
     }
   }
