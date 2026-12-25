@@ -1,6 +1,7 @@
 // npm run validate — falha (exit 1) se o conteúdo violar as regras do projeto.
 import { EXAM } from "@/lib/exam";
 import { listTopics } from "@/lib/content";
+import { brokenLinks } from "@/lib/content-links";
 import { hasDuplicateChoices, KNOWN_DUPLICATE_CHOICES } from "@/lib/content-exceptions";
 import { gaps } from "@/lib/mock-exam";
 import type { Question } from "@/types";
@@ -21,7 +22,14 @@ if (sum(EXAM.specificsBySubarea) !== EXAM.distribution.especificos) {
 }
 
 const topics = listTopics();
+const topicKeys = new Set(topics.map((t) => `${t.area}/${t.slug}`));
 const bank: Question[] = [];
+
+function checkLinks(markdown: string, where: string) {
+  for (const href of brokenLinks(markdown, topicKeys)) {
+    mistakes.push(`${where}: link interno "${href}" não abre uma tela do app (use /app/conteudo/<area>/<topico>, sem barra no fim)`);
+  }
+}
 
 function check(q: Question, where: string, expected: "authored" | "exam", slug: string, area: string) {
   const r = `${where} (${q.id ?? "sem id"})`;
@@ -43,6 +51,7 @@ function check(q: Question, where: string, expected: "authored" | "exam", slug: 
   if (![0, 1, 2, 3, 4].includes(q.answerKey as number)) mistakes.push(`${r}: gabarito ausente ou inválido`);
   if (!q.statement?.trim()) mistakes.push(`${r}: enunciado vazio`);
   if (!q.explanation?.trim()) mistakes.push(`${r}: comentário vazio`);
+  checkLinks(`${q.statement}\n${q.explanation}`, r);
   if (q.origin === "exam") {
     const f = q.source;
     if (!f || !f.agency || !f.position || !Number.isInteger(f.year) || !Number.isInteger(f.number))
@@ -60,6 +69,7 @@ for (const t of topics) {
   if (!t.title || t.title === "undefined") mistakes.push(`${where}: sem título no frontmatter`);
   if (t.sourceStatus === "PENDING_SOURCE") warnings.push(`${where}: PENDENTE_FONTE`);
   if (/VERIFICAR/.test(t.content)) warnings.push(`${where}: contém marcas VERIFICAR`);
+  checkLinks(t.content, where);
   t.authored.forEach((q) => check(q, where, "authored", t.slug, t.area));
   t.exam.forEach((q) => check(q, where, "exam", t.slug, t.area));
   if (t.exam.length === 0) warnings.push(`${where}: Quiz B vazio (aguardando provas reais)`);

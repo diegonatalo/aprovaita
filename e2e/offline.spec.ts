@@ -1,6 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 import { TOPIC_PATH } from "./fixtures";
 
+const LAW_PATH = "/app/conteudo/legislacao/lei-organica-itanhaem";
+const RULES_PATH = "/app/conteudo/legislacao/regimento-interno-camara";
+
 /** Espera o service worker guardar `path` (o pré-cache roda em segundo plano). */
 const waitForCached = (page: Page, path: string) =>
   expect
@@ -26,7 +29,18 @@ test("depois da 1ª visita pela landing, o app abre e funciona sem internet", as
   expect(topicTitle).not.toBe("");
   await waitForCached(page, TOPIC_PATH);
 
+  // Dois tópicos que se citam no texto.
+  for (const path of [LAW_PATH, RULES_PATH]) {
+    await page.goto(path);
+    await waitForCached(page, path);
+  }
+
   await context.setOffline(true);
+
+  // O link de um tópico para o outro funciona sem internet (sem passar por redirecionamento).
+  await page.getByRole("article").getByRole("link", { name: "Lei Orgânica" }).first().click();
+  await expect(page).toHaveURL(new RegExp(`${LAW_PATH}$`));
+  await expect(page.getByRole("heading", { level: 1, name: /Lei Orgânica/ })).toBeVisible();
 
   // Abrir o app do zero, sem internet.
   await page.goto("/app");
