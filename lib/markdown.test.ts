@@ -9,8 +9,14 @@ describe("markdownToHtml", () => {
 
   it("põe a tabela numa caixa com rolagem horizontal", () => {
     const html = markdownToHtml("| a | b |\n|---|---|\n| 1 | 2 |");
-    expect(html).toMatch(/^<div class="table-wrap"><table>/);
+    expect(html).toMatch(/^<div class="table-wrap"[^>]*><table>/);
     expect(html).toMatch(/<\/table><\/div>$/);
+  });
+
+  it("a caixa da tabela recebe o foco do teclado e tem nome", () => {
+    const html = markdownToHtml("| **Órgão** | Prazo |\n|---|---|\n| Câmara | 5 dias |");
+    expect(html).toContain('<div class="table-wrap" role="region" aria-label="Tabela: Órgão, Prazo" tabindex="0">');
+    expect(markdownToHtml("| | |\n|---|---|\n| 1 | 2 |")).toContain('aria-label="Tabela"');
   });
 
   it("lista de tarefas vira caixa de seleção desabilitada", () => {

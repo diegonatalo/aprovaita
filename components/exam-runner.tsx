@@ -134,8 +134,8 @@ export const ExamRunner = ({
       qualified: c.qualified,
       byArea: c.byArea,
     };
-    saveAttempt(attempt);
-    clearExamSession();
+    // Sem a tentativa gravada, a prova continua salva: dá para retomar e finalizar de novo.
+    if (saveAttempt(attempt)) clearExamSession();
     onFinished(attempt);
   }
 

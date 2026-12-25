@@ -1,13 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoA11yViolations, expectNoHorizontalScroll } from "./axe";
-import { quizAnswers, TOPIC_PATH } from "./fixtures";
+import { markSeen, quizAnswers, TOPIC, TOPIC_PATH } from "./fixtures";
+
+const AREA_PATHS = ["portugues", "matematica", "legislacao", "especificos"].map((area) => `/app/conteudo/${area}`);
+/** Tópico sem questões da banca (aviso no lugar do Quiz B). */
+const NO_EXAM_TOPIC_PATH = "/app/conteudo/legislacao/regimento-interno-camara";
+/** Tópico com tabela mais larga que 320 px. */
+const WIDE_TABLE_TOPIC_PATH = "/app/conteudo/legislacao/normas-camara-2025";
 
 const PAGES = [
   { path: "/", heading: null },
   { path: "/privacidade", heading: null },
   { path: "/app", heading: null },
   { path: "/app/conteudo", heading: "O que vamos estudar hoje?" },
+  { path: "/app/conteudo/especificos", heading: "Conhecimentos Específicos" },
   { path: TOPIC_PATH, heading: null },
+  { path: NO_EXAM_TOPIC_PATH, heading: null },
   { path: "/app/simulado", heading: "Simulados" },
 ];
 
@@ -25,6 +33,25 @@ for (const colorScheme of ["light", "dark"] as const) {
         await expectNoA11yViolations(page);
       });
     }
+
+    test("lista de tópicos com visto e dominado sem violações", async ({ page }) => {
+      await markSeen(page);
+      await page.goto(`/app/conteudo/${TOPIC.area}/porcentagem-juros-simples`);
+      await page.getByRole("button", { name: "Marcar como dominado" }).click();
+      await page.goto(`/app/conteudo/${TOPIC.area}`);
+      const main = page.getByRole("main");
+      await expect(main.getByText("Visto", { exact: true })).toBeVisible();
+      await expect(main.getByText("Dominado", { exact: true })).toBeVisible();
+      await expectNoA11yViolations(page);
+    });
+
+    test("resultado do simulado reduzido sem violações", async ({ page }) => {
+      await startExam(page, "Simulado B — questões reais da banca");
+      await page.getByRole("button", { name: "Finalizar" }).click();
+      await page.getByRole("button", { name: "Sim, finalizar" }).click();
+      await expect(page.getByText(/^Simulado reduzido/)).toBeVisible();
+      await expectNoA11yViolations(page);
+    });
   });
 }
 
@@ -32,7 +59,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 test.describe("320×640 sem rolagem horizontal", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  for (const path of ["/", "/privacidade", "/termos", "/app", "/app/conteudo", TOPIC_PATH, "/app/simulado", "/app/revisao", "/app/progresso"]) {
+  for (const path of ["/", "/privacidade", "/termos", "/app", "/app/conteudo", ...AREA_PATHS, TOPIC_PATH, NO_EXAM_TOPIC_PATH, "/app/simulado", "/app/revisao", "/app/progresso"]) {
     test(path, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -40,17 +67,32 @@ test.describe("320×640 sem rolagem horizontal", () => {
     });
   }
 
+  // O axe só cobra foco da caixa que rola de verdade, e a tabela só rola em tela estreita.
+  test("a tabela que rola para o lado recebe o foco do teclado", async ({ page }) => {
+    await page.goto(WIDE_TABLE_TOPIC_PATH);
+    const tables = page.getByRole("region", { name: /^Tabela/ });
+    await expect(tables.first()).toBeVisible();
+    const wide = await tables.evaluateAll((all) => all.findIndex((el) => el.scrollWidth > el.clientWidth));
+    expect(wide).toBeGreaterThanOrEqual(0);
+    const table = tables.nth(wide);
+    await expectNoA11yViolations(page);
+    await table.focus();
+    await expect(table).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => table.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+
   test("prova do simulado", async ({ page }) => {
     await startExam(page);
     await expectNoHorizontalScroll(page);
   });
 });
 
-const startExam = async (page: Page) => {
+const startExam = async (page: Page, name = "Simulado A — questões autorais") => {
   await page.goto("/app/simulado");
   await page
     .locator("section")
-    .filter({ has: page.getByRole("heading", { name: "Simulado A — questões autorais" }) })
+    .filter({ has: page.getByRole("heading", { name }) })
     .getByRole("button", { name: /^Iniciar/ })
     .click();
 };

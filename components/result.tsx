@@ -65,7 +65,7 @@ export const Result = ({
         <p className="font-display text-6xl font-extrabold tabular-nums text-accent">{formatScore(c.score)}</p>
         {c.qualified === null ? (
           <p className="rounded-xl border border-warning bg-warning/10 p-3 text-sm text-warning">
-            Simulado reduzido ({c.total} questões, banco ainda incompleto). A nota é acertos × 100 ÷ {c.total}
+            Simulado reduzido ({c.total} questões, banco ainda incompleto). A nota é acertos × 100 ÷ {c.total}{" "}
             e <strong>não é comparável</strong> com o corte da prova ({EXAM.cutoffScore} pontos = 20 de 40).
           </p>
         ) : (

@@ -215,6 +215,19 @@ describe("service worker: telas abertas pelo menu", () => {
     expect(worker.fetchMock).toHaveBeenCalledWith("/app/conteudo/matematica/porcentagem", expect.anything());
   });
 
+  it("completa as telas principais que faltam, por exemplo depois de apagar todos os dados", async () => {
+    const worker = loadWorker(site());
+    await worker.fire("install");
+    worker.stores.clear();
+    await worker.fire("message", { data: { type: "page-view", path: "/app/conteudo/matematica/porcentagem" } });
+    for (const p of [...worker.shellPages, "/app/questoes", "/icon.svg"]) expect(worker.has("shell", p), p).toBe(true);
+
+    // Com tudo guardado, a tela seguinte só baixa a si mesma.
+    worker.fetchMock.mockClear();
+    await worker.fire("message", { data: { type: "page-view", path: "/app/conteudo/portugues/crase" } });
+    expect(worker.fetchMock.mock.calls.map(([r]) => r)).toEqual(["/app/conteudo/portugues/crase"]);
+  });
+
   it("ignora avisos com endereço de outra origem ou fora do formato", async () => {
     const worker = loadWorker(site());
     for (const data of [

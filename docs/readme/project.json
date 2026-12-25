@@ -45,7 +45,7 @@
     },
     {
       "title": "Backup que não estraga nada",
-      "desc": "O JSON exportado é conferido na importação: backup de outro app, de outra versão ou com dado quebrado é recusado."
+      "desc": "O JSON exportado é conferido na importação: backup de outro app, de outra versão ou com dado quebrado ou impossível é recusado."
     },
     {
       "title": "Cronômetro pelo relógio",
@@ -67,7 +67,7 @@
     },
     {
       "title": "Simulados",
-      "desc": "Prova de 40 questões com cronômetro de 3h, pausa, marcação para revisar e folha de respostas."
+      "desc": "40 questões autorais em 3h, como a prova, ou 36 reais por enquanto. Cronômetro, pausa, marcação para revisar e folha de respostas."
     },
     {
       "title": "Nota como no edital",

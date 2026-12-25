@@ -37,7 +37,7 @@ São 40 questões: 8 de Português, 5 de Matemática, 3 de Legislação Municipa
 
 - **Sem conta e sem servidor.** Progresso, simulados e caderno de erros ficam no `localStorage`; todas as páginas são geradas no build.
 - **Funciona sem internet.** Depois da primeira visita, um service worker mantém as telas principais, o banco de questões e os tópicos já abertos.
-- **Backup que não estraga nada.** O JSON exportado é conferido na importação: backup de outro app, de outra versão ou com dado quebrado é recusado.
+- **Backup que não estraga nada.** O JSON exportado é conferido na importação: backup de outro app, de outra versão ou com dado quebrado ou impossível é recusado.
 - **Cronômetro pelo relógio.** O tempo do simulado não se perde com a aba em segundo plano, e a prova em andamento é retomada após recarregar.
 - **Testado de ponta a ponta.** Vitest e Testing Library, Playwright nos fluxos inteiros e axe (WCAG 2.1 A e AA) nos temas claro e escuro.
 
@@ -45,7 +45,7 @@ São 40 questões: 8 de Português, 5 de Matemática, 3 de Legislação Municipa
 
 - **Estudar por área.** 47 tópicos em Português, Matemática, Legislação e Específicos, cada um com explicação e questões.
 - **Quiz por tópico.** Quiz A com questões autorais e Quiz B com questões reais da VUNESP, com gabarito comentado.
-- **Simulados.** Prova de 40 questões com cronômetro de 3h, pausa, marcação para revisar e folha de respostas.
+- **Simulados.** 40 questões autorais em 3h, como a prova, ou 36 reais por enquanto. Cronômetro, pausa, marcação para revisar e folha de respostas.
 - **Nota como no edital.** Acertos × 100 ÷ 40, com aviso de habilitação (nota mínima 50).
 - **Caderno de erros.** Tudo o que você errou fica guardado. Acertou ao refazer? A questão sai do caderno.
 - **Progresso.** Tópicos vistos e dominados, desempenho por área, pontos fracos e próximo passo sugerido.
@@ -88,7 +88,7 @@ São 40 questões: 8 de Português, 5 de Matemática, 3 de Legislação Municipa
 
 ## Rodando localmente
 
-Requer [Node.js](https://nodejs.org) e [pnpm](https://pnpm.io).
+Requer [Node.js](https://nodejs.org) 24 ou mais novo e [pnpm](https://pnpm.io).
 
 ```bash
 git clone https://github.com/diegonatalo/aprovaita.git
@@ -112,11 +112,17 @@ pnpm dev        # http://localhost:3000
 pnpm test
 ```
 
-Usa [Vitest](https://vitest.dev). Os testes cobrem o banco de questões (estrutura e consistência do conteúdo), a correção e a nota, a montagem dos simulados, a exclusão de todos os dados, o formatador de tempo e nota, o salvamento e a importação do progresso, os redirecionamentos e as regras do service worker. Também testam os componentes da interface (questão, prova, simulado, revisão, backup, páginas legais) e os hooks de progresso e tema, com [Testing Library](https://testing-library.com). O motor dos simulados tem também um script próprio, `pnpm test:engine`.
+Usa [Vitest](https://vitest.dev). Os testes cobrem o banco de questões (estrutura e consistência do conteúdo, inclusive os links entre tópicos), a correção e a nota, a montagem dos simulados, a exclusão de todos os dados, o formatador de tempo e nota, o salvamento (inclusive quando o navegador não deixa gravar) e a importação do progresso, os textos da landing contra o banco, os redirecionamentos e as regras do service worker. Também testam os componentes da interface (questão, quiz, prova, resultado, simulado, revisão, painel de progresso, backup, páginas legais) e os hooks de progresso e tema, com [Testing Library](https://testing-library.com). O motor dos simulados tem também um script próprio, `pnpm test:engine`.
 
 Para reexecutar ao salvar: `pnpm test:watch`.
 
-Os testes de ponta a ponta (Playwright, em `e2e/`) abrem o app no Chromium e percorrem os fluxos: marcar um tópico como visto, corrigir um quiz e ver o erro no caderno, retomar um simulado depois de recarregar, a mesma prova aberta em duas abas (sem perder respostas), exportar e importar o progresso (com confirmação), o aviso de progresso de outra versão, a landing levando ao app, os endereços antigos redirecionando para `/app`, o app funcionando sem internet depois da primeira visita, abrir as páginas sem erros (e a 404) passar o [axe](https://github.com/dequelabs/axe-core) (WCAG 2.1, níveis A e AA) nas telas principais, nos temas claro e escuro, sem rolagem lateral a 320 px e com o foco certo no simulado.
+Os testes de ponta a ponta (Playwright, em `e2e/`) abrem o app no Chromium e percorrem:
+
+- **Estudo:** marcar um tópico como visto, corrigir um quiz e ver o erro no caderno.
+- **Simulado:** retomar depois de recarregar e a mesma prova aberta em duas abas, sem perder respostas.
+- **Progresso:** exportar e importar (com confirmação), o aviso de progresso de outra versão ou danificado e apagar todos os dados.
+- **Navegação:** a landing levando ao app, os endereços antigos redirecionando para `/app`, o app sem internet depois da primeira visita, as páginas sem erros e a 404.
+- **Acessibilidade:** o [axe](https://github.com/dequelabs/axe-core) (WCAG 2.1, níveis A e AA) nas telas principais, numa área com tópicos vistos e dominados e no resultado do simulado reduzido, nos temas claro e escuro, sem rolagem lateral a 320 px e com o foco certo no simulado.
 
 ```bash
 pnpm exec playwright install chromium   # só na primeira vez
@@ -152,14 +158,18 @@ Não há conta nem servidor. Seu progresso, os simulados e o caderno de erros fi
 
 Para trocar de aparelho ou não perder nada ao limpar o navegador, use **Progresso → Backup**:
 exporte um arquivo JSON e importe no outro lugar. O arquivo diz que é do Aprovaita: um backup de outro app,
-de outra versão, com dado quebrado ou acima de 2 MB é recusado, e o seu progresso fica como está. Antes de importar, o app
+de outra versão, com dado quebrado (ou impossível, como uma nota acima de 100) ou acima de 2 MB é recusado, e o seu progresso fica como está. Antes de importar, o app
 mostra o que será substituído e pede confirmação.
 
-Se o navegador tiver progresso salvo por outra versão do app, ele não é migrado nem apagado em silêncio: um aviso
+Se o navegador tiver progresso salvo por outra versão do app, ou danificado, ele não é migrado nem apagado em silêncio: um aviso
 oferece baixar uma cópia, e o dado só some quando você o descarta.
+
+Se o navegador não deixar gravar (armazenamento cheio ou bloqueado), um aviso diz que nada está sendo salvo e oferece
+exportar um backup com o que falta. O simulado finalizado nessa hora continua em andamento, para finalizar de novo.
 
 Para apagar tudo o que o app guarda neste navegador (progresso, simulado em andamento, tema e a cópia para usar
 sem internet), use **Progresso → Apagar todos os dados**. O app pede confirmação e sugere exportar um backup antes.
+Se você continuar usando o app, a cópia das telas principais é refeita na próxima tela aberta.
 
 ## Sobre o conteúdo
 
@@ -167,10 +177,12 @@ sem internet), use **Progresso → Apagar todos os dados**. O app pede confirma�
 > O conteúdo foi produzido com apoio de IA e **não substitui o edital nem as normas oficiais**.
 > Confira os pontos marcados com `VERIFICAR` antes de decorar.
 
-- **Questões da banca** só entram quando vêm de provas reais da VUNESP e têm fonte. Os gabaritos usados
-  são os preliminares; mudanças após recursos não foram conferidas.
+- **Questões da banca** só entram quando vêm de provas reais da VUNESP e têm fonte. Os gabaritos são,
+  em geral, os preliminares; nas provas de Itanhaém (2017) e Piracicaba (2019), a fonte não confirma se são os
+  preliminares ou os definitivos. Mudanças após recursos não foram conferidas.
 - **Questões autorais** são identificadas como tal na tela.
-- **Legislação municipal:** ainda não há questões reais da banca para esse grupo.
+- **Legislação municipal:** ainda não há questões reais da banca para esse grupo. Por isso (e porque falta uma de
+  Arquivologia) o simulado de questões reais tem 36 questões, e não 40.
 - **Divisão dos 24 Específicos** entre Administração Geral (10), Arquivologia (6) e Administração Pública (8)
   é uma suposição, porque o edital não informa. Ela fica em `lib/exam.ts` e pode ser mudada.
 - Alguns tópicos estão marcados como "fora do programa do edital" e ficam sinalizados no site.
@@ -181,7 +193,8 @@ sem internet), use **Progresso → Apagar todos os dados**. O app pede confirma�
 1. Crie a pasta `content/<area>/<topico>/` (em Específicos, dentro da subárea).
 2. Escreva `explicacao.mdx` com `title`, `order` e `summary` no cabeçalho.
 3. Adicione `questoes-autorais.json` (Quiz A) e, se houver prova real com fonte, `questoes-banca.json` (Quiz B).
-4. Rode `pnpm validate` e corrija o que ele apontar.
+4. Para citar outro tópico, use o endereço completo e sem barra no fim: `/app/conteudo/<area>/<topico>`.
+5. Rode `pnpm validate` e corrija o que ele apontar.
 
 </details>
 

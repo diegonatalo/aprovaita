@@ -33,6 +33,13 @@ describe("QuestionView", () => {
     expect(screen.getByRole("radio", { name: "B) alt-b" })).toBeInTheDocument();
   });
 
+  it("da fonte do gabarito, mostra só o que ela afirma", () => {
+    const answerKeySource = "Gabarito da prova objetiva. O gabarito não informa se é preliminar ou definitivo.";
+    const source = { agency: "Itanhaém/SP (VUNESP)", year: 2017, position: "Agente", number: 3, answerKeySource };
+    render(<QuestionView question={{ ...question, origin: "exam", source }} number={1} choice={0} reveal />);
+    expect(screen.getByText(/^Fonte do gabarito:/).textContent).toBe(`Fonte do gabarito: ${answerKeySource}`);
+  });
+
   it("a mesma questão numa tela escondida não desmarca o rádio da tela visível (cacheComponents)", async () => {
     const user = userEvent.setup();
     render(

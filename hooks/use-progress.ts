@@ -61,6 +61,22 @@ function unreadableSnapshot(): string | null {
 
 const notify = () => listeners.forEach((f) => f());
 
+type Change = (p: Progress) => Progress;
+
+/**
+ * Mudanças que o navegador não deixou gravar. A próxima gravação tenta todas de novo, sobre o que
+ * estiver salvo na hora (outra aba pode ter gravado no meio), e o aviso aparece enquanto houver alguma.
+ */
+let unsaved: Change[] = [];
+
+const withUnsaved = () => unsaved.reduce((p, change) => change(p), snapshot());
+
+/** Aplica a mudança e grava; false se o navegador não deixou. */
+function update(change: Change): boolean {
+  unsaved = [...unsaved, change];
+  return save(withUnsaved());
+}
+
 /** Grava o progresso; false se o navegador não deixou (armazenamento indisponível ou cheio). */
 function save(p: Progress): boolean {
   let saved = false;
@@ -73,6 +89,7 @@ function save(p: Progress): boolean {
     }
     localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(p));
     saved = true;
+    unsaved = [];
   } catch {
     // armazenamento indisponível ou cheio: o progresso não persiste
   }
@@ -94,6 +111,11 @@ export function useProgress(): Progress {
   return useSyncExternalStore(subscribe, snapshot, () => EMPTY_PROGRESS);
 }
 
+/** Há mudança que o navegador não deixou gravar? */
+export function useSaveFailed(): boolean {
+  return useSyncExternalStore(subscribe, () => unsaved.length > 0, () => false);
+}
+
 /** Progresso salvo que esta versão do app não conseguiu ler, até a pessoa descartá-lo. */
 export function useUnreadableProgress(): string | null {
   return useSyncExternalStore(subscribe, unreadableSnapshot, () => null);
@@ -109,24 +131,21 @@ export function discardUnreadableProgress() {
   notify();
 }
 
-export function setTopicStatus(key: string, status: TopicStatus) {
-  save(withTopicStatus(snapshot(), key, status));
-}
+// As quatro ações devolvem false se o navegador não deixou gravar.
 
-export function recordQuiz(key: string, quiz: "A" | "B", r: QuizResult, wrongIds: string[], correctIds: string[]) {
-  save(withQuiz(snapshot(), key, quiz, r, wrongIds, correctIds));
-}
+export const setTopicStatus = (key: string, status: TopicStatus) => update((p) => withTopicStatus(p, key, status));
 
-export function recordMistakes(wrongIds: string[], correctIds: string[]) {
-  save(withMistakes(snapshot(), wrongIds, correctIds));
-}
+export const recordQuiz = (key: string, quiz: "A" | "B", r: QuizResult, wrongIds: string[], correctIds: string[]) =>
+  update((p) => withQuiz(p, key, quiz, r, wrongIds, correctIds));
 
-export function saveAttempt(t: Attempt) {
-  save(withAttempt(snapshot(), t));
-}
+export const recordMistakes = (wrongIds: string[], correctIds: string[]) =>
+  update((p) => withMistakes(p, wrongIds, correctIds));
 
+export const saveAttempt = (t: Attempt) => update((p) => withAttempt(p, t));
+
+/** O arquivo de backup, com o que ainda não deu para gravar. */
 export function exportProgress(): string {
-  return backupJson(snapshot());
+  return backupJson(withUnsaved());
 }
 
 /** Progresso salvo agora, para comparar com um backup antes de importar. */
@@ -145,6 +164,7 @@ export function importProgress(text: string): { ok: boolean; error?: string } {
 
 /** Avisa as telas depois que "Apagar todos os dados" removeu o progresso do navegador. */
 export function progressErased() {
+  unsaved = [];
   notify();
 }
 

@@ -151,8 +151,9 @@ export const ProgressPanel = ({ topics }: { topics: TopicSummary[] }) => {
       </section>
 
       <p className="rounded-2xl border border-dashed border-border p-4 text-xs text-muted">
-        <strong>Sobre os gabaritos:</strong> as questões da banca usam o gabarito preliminar divulgado pela VUNESP
-        (edital de divulgação). Alterações pós-recurso não foram conferidas. A divisão dos 24 Específicos entre as
+        <strong>Sobre os gabaritos:</strong> as questões da banca usam o gabarito divulgado pela VUNESP, em geral o
+        preliminar. Nas provas de Itanhaém (2017) e Piracicaba (2019), a fonte não confirma se ele é o preliminar ou o
+        definitivo. Alterações pós-recurso não foram conferidas. A divisão dos 24 Específicos entre as
         subáreas nos simulados é uma suposição, pois o edital não a informa.
       </p>
     </div>

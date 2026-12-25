@@ -115,3 +115,22 @@ test("progresso de outra versão: avisa, guarda até a pessoa baixar e descartar
   await expect(notice).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Marcar como visto" })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("progresso danificado: Simulado e Progresso abrem, e a cópia baixada é o texto original", async ({ page }) => {
+  const damaged = JSON.stringify({ version: 2, topics: { "x/y": "seen" }, quizzes: {}, mistakes: [], attempts: [null] });
+  await page.goto("/app");
+  await page.evaluate((text) => localStorage.setItem("aprovaita:progress:v1", text), damaged);
+
+  await page.goto("/app/simulado");
+  await expect(page.getByRole("heading", { level: 1, name: "Simulados" })).toBeVisible();
+  await page.goto("/app/progresso");
+  await expect(page.getByRole("button", { name: "Exportar JSON" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apagar todos os dados" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Progresso antigo não pôde ser lido" })).toBeVisible();
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Baixar cópia" }).click(),
+  ]);
+  expect(readFileSync(await download.path(), "utf8")).toBe(damaged);
+});

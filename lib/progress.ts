@@ -54,29 +54,45 @@ export const EMPTY_PROGRESS: Progress = {
 // Tipos e regras do progresso salvo. Funções puras: ler e gravar o localStorage fica em
 // hooks/use-progress.ts e hooks/use-exam-session.ts.
 
-// Lê só o formato atual. Dado salvo em outra versão é descartado.
+// Lê só o formato atual. Dado de outra versão ou danificado não entra: fica guardado à parte, com aviso.
 type Loose = Record<string, unknown>;
 
 const isObject = (v: unknown): v is Loose => !!v && typeof v === "object" && !Array.isArray(v);
 
-/** O texto salvo está no formato atual? Fora dele, o progresso é descartado, mas não sem aviso. */
+/** O texto salvo é um progresso que esta versão lê? Fora disso, ele não é usado, mas não sem aviso. */
 export const isCurrentProgressText = (text: string): boolean => {
   try {
-    const raw: unknown = JSON.parse(text);
-    return isObject(raw) && raw.version === SCHEMA_VERSION;
+    return readProgress(JSON.parse(text)) !== null;
   } catch {
     return false;
   }
 };
 
-export function parseProgress(raw: unknown): Progress {
-  if (!isObject(raw) || raw.version !== SCHEMA_VERSION) return EMPTY_PROGRESS;
+export const parseProgress = (raw: unknown): Progress => readProgress(raw) ?? EMPTY_PROGRESS;
+
+/**
+ * Lê o progresso no formato atual; null se for de outra versão ou se um registro estiver quebrado
+ * (as telas quebrariam com ele). Campo que falta vale vazio. Não confere datas nem faixas: isso é
+ * só para o backup que chega de fora (`isPlausible`), para nunca recusar o que o app já salvou.
+ */
+function readProgress(raw: unknown): Progress | null {
+  if (!isObject(raw) || raw.version !== SCHEMA_VERSION) return null;
+  const { topics = {}, quizzes = {}, mistakes = [], attempts = [] } = raw;
+  const valid =
+    isObject(topics) &&
+    Object.values(topics).every((status) => TOPIC_STATUSES.includes(status)) &&
+    isObject(quizzes) &&
+    Object.values(quizzes).every(isQuizEntry) &&
+    isStringList(mistakes) &&
+    Array.isArray(attempts) &&
+    attempts.every(isAttempt);
+  if (!valid) return null;
   return {
     version: SCHEMA_VERSION,
-    topics: isObject(raw.topics) ? (raw.topics as Record<string, TopicStatus>) : {},
-    quizzes: isObject(raw.quizzes) ? (raw.quizzes as Progress["quizzes"]) : {},
-    mistakes: Array.isArray(raw.mistakes) ? (raw.mistakes as string[]) : [],
-    attempts: Array.isArray(raw.attempts) ? (raw.attempts as Attempt[]) : [],
+    topics: topics as Progress["topics"],
+    quizzes: quizzes as Progress["quizzes"],
+    mistakes,
+    attempts,
   };
 }
 
@@ -168,7 +184,11 @@ export const withQuiz = (
   mistakes: updateMistakes(p.mistakes, wrongIds, correctIds),
 });
 
-export const withAttempt = (p: Progress, t: Attempt): Progress => ({ ...p, attempts: [...p.attempts, t] });
+/** Finalizar de novo a mesma prova (a gravação anterior falhou) substitui a tentativa, não duplica. */
+export const withAttempt = (p: Progress, t: Attempt): Progress => ({
+  ...p,
+  attempts: [...p.attempts.filter((a) => a.mockExam !== t.mockExam || a.startedAt !== t.startedAt), t],
+});
 
 /** Identifica o arquivo de backup: um JSON de outro app nunca é lido como progresso. */
 export const BACKUP_APP = "aprovaita";
@@ -202,6 +222,24 @@ const isAttempt = (v: unknown): v is Attempt =>
   isObject(v.byArea) &&
   Object.values(v.byArea).every(isScore);
 
+// `Date.parse` sozinho aceita texto solto ("ontem 1"): a data tem de começar como AAAA-MM-DD.
+const isIsoDate = (v: string) => /^\d{4}-\d{2}-\d{2}/.test(v) && !Number.isNaN(Date.parse(v));
+const isPossibleScore = ({ correct, total }: { correct: number; total: number }) => correct >= 0 && correct <= total;
+
+/** Datas de verdade, acertos até o total e nota de 0 a 100. */
+const isPlausible = (p: Progress) =>
+  Object.values(p.quizzes).every(({ A, B }) =>
+    [A, B].every((r) => r === undefined || (isPossibleScore(r) && isIsoDate(r.data))),
+  ) &&
+  p.attempts.every(
+    (a) =>
+      isIsoDate(a.startedAt) &&
+      isPossibleScore(a) &&
+      a.score >= 0 &&
+      a.score <= 100 &&
+      Object.values(a.byArea).every(isPossibleScore),
+  );
+
 /** O arquivo que o "Exportar JSON" baixa. */
 export const backupJson = (p: Progress) => JSON.stringify({ app: BACKUP_APP, ...p }, null, 2);
 
@@ -216,7 +254,7 @@ export const BACKUP_TOO_BIG = "Arquivo grande demais para ser um backup do Aprov
 
 /**
  * Lê um backup exportado; devolve o progresso ou o motivo da recusa. Confere o app, a versão e
- * cada registro: um arquivo de outro app, de outra versão ou com dado quebrado é recusado
+ * cada registro: um arquivo de outro app, de outra versão ou com dado quebrado ou impossível é recusado
  * inteiro, e o progresso salvo fica como está. Backups de antes do campo `app` são aceitos
  * quando o formato inteiro bate.
  */
@@ -232,26 +270,10 @@ export function parseBackup(text: string): { ok: true; progress: Progress } | { 
   if (raw.version !== SCHEMA_VERSION) {
     return { ok: false, error: "Este backup é de outra versão do app e não pode ser importado." };
   }
-  const { topics, quizzes, mistakes, attempts } = raw;
-  const valid =
-    isObject(topics) &&
-    Object.values(topics).every((status) => TOPIC_STATUSES.includes(status)) &&
-    isObject(quizzes) &&
-    Object.values(quizzes).every(isQuizEntry) &&
-    isStringList(mistakes) &&
-    Array.isArray(attempts) &&
-    attempts.every(isAttempt);
-  if (!valid) return { ok: false, error: NOT_BACKUP };
-  return {
-    ok: true,
-    progress: {
-      version: SCHEMA_VERSION,
-      topics: topics as Progress["topics"],
-      quizzes: quizzes as Progress["quizzes"],
-      mistakes,
-      attempts,
-    },
-  };
+  const progress = readProgress(raw);
+  const complete = ["topics", "quizzes", "mistakes", "attempts"].every((field) => raw[field] !== undefined);
+  if (!progress || !complete || !isPlausible(progress)) return { ok: false, error: NOT_BACKUP };
+  return { ok: true, progress };
 }
 
 /** Resumo do progresso para a confirmação de importar ("3 tópicos estudados, 1 simulado..."). */

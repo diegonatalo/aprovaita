@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearProgress,
   discardUnreadableProgress,
@@ -9,6 +9,7 @@ import {
   recordQuiz,
   saveAttempt,
   setTopicStatus,
+  useSaveFailed,
   useUnreadableProgress,
 } from "@/hooks/use-progress";
 import { topicKey, SCHEMA_VERSION, type Attempt, type Progress } from "@/lib/progress";
@@ -78,7 +79,7 @@ describe("progresso", () => {
 
   it("guarda as tentativas de simulado em ordem", () => {
     saveAttempt(attempt("a"));
-    saveAttempt(attempt("b"));
+    saveAttempt({ ...attempt("b"), startedAt: "2026-01-02T10:00:00.000Z" });
     expect(read().attempts.map((a) => a.id)).toEqual(["a", "b"]);
   });
 
@@ -124,6 +125,37 @@ describe("importProgress", () => {
   });
 });
 
+describe("quando o navegador não deixa gravar", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("as ações devolvem false, e a gravação seguinte leva o que ficou pendente", () => {
+    expect(setTopicStatus("a/b", "seen")).toBe(true);
+    const { result, rerender } = renderHook(() => useSaveFailed());
+    expect(result.current).toBe(false);
+
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("cheio", "QuotaExceededError");
+    });
+    expect(setTopicStatus("a/c", "mastered")).toBe(false);
+    expect(recordQuiz("a/b", "A", { correct: 0, total: 1, data: "2026-12-01T10:00:00.000Z" }, ["q1"], [])).toBe(false);
+    expect(recordMistakes(["q2"], [])).toBe(false);
+    expect(saveAttempt(attempt("a"))).toBe(false);
+    rerender();
+    expect(result.current).toBe(true);
+    full.mockRestore();
+
+    // Outra aba gravou no meio: a mudança pendente entra por cima, sem apagar a dela.
+    localStorage.setItem(KEY, JSON.stringify({ version: SCHEMA_VERSION, topics: { "a/z": "seen" }, quizzes: {}, mistakes: [], attempts: [] }));
+    expect(setTopicStatus("a/d", "seen")).toBe(true);
+    rerender();
+    expect(result.current).toBe(false);
+    const saved = JSON.parse(localStorage.getItem(KEY)!) as Progress;
+    expect(saved.topics).toEqual({ "a/z": "seen", "a/c": "mastered", "a/d": "seen" });
+    expect(saved.mistakes).toEqual(["q1", "q2"]);
+    expect(saved.attempts).toHaveLength(1);
+  });
+});
+
 describe("progresso que esta versão não lê", () => {
   const UNREADABLE = "aprovaita:progress-unreadable:v1";
   const old = JSON.stringify({ version: 1, topics: { "x/y": "seen" } });
@@ -148,6 +180,17 @@ describe("progresso que esta versão não lê", () => {
     localStorage.setItem(KEY, "{quebrado");
     setTopicStatus("a/b", "seen");
     expect(localStorage.getItem(UNREADABLE)).toBe("{quebrado");
+  });
+
+  it("também guarda, na versão atual, um progresso com registro quebrado", () => {
+    const damaged = JSON.stringify({ version: SCHEMA_VERSION, topics: { "x/y": "seen" }, quizzes: {}, mistakes: [], attempts: [null] });
+    localStorage.setItem(KEY, damaged);
+    const { result } = renderHook(() => useUnreadableProgress());
+    expect(result.current).toBe(damaged);
+    expect(read().attempts).toEqual([]);
+
+    setTopicStatus("a/b", "seen");
+    expect(localStorage.getItem(UNREADABLE)).toBe(damaged);
   });
 
   it("descartar apaga a cópia e o original ilegível, mas não o progresso atual", () => {

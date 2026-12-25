@@ -64,6 +64,13 @@ describe("conteúdo do banco", () => {
   });
 });
 
+describe("explicações", () => {
+  it("nenhuma usa título de nível 1, que é o nome do tópico na página", () => {
+    const withH1 = listTopics().filter((topic) => /^# /m.test(topic.content.replace(/^```[\s\S]*?^```/gm, "")));
+    expect(withH1.map((topic) => topic.slug)).toEqual([]);
+  });
+});
+
 describe("listTopics em next dev", () => {
   afterEach(() => {
     vi.unstubAllEnvs();

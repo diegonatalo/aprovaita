@@ -110,7 +110,7 @@ export const QuestionView = ({
               ))}
           </p>
           {question.origin === "exam" && question.source && (
-            <p className="mt-1 text-xs text-muted">Fonte do gabarito: {question.source.answerKeySource} (preliminar; alterações pós-recurso não conferidas)</p>
+            <p className="mt-1 text-xs text-muted">Fonte do gabarito: {question.source.answerKeySource}</p>
           )}
           <RichText className="mt-1.5 text-muted" html={question.explanationHtml} />
         </div>

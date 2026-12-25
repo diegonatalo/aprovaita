@@ -49,9 +49,26 @@ beforeEach(() => {
   localStorage.clear();
   recordMistakes(["p1", "p2", "m1"], []);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("ReviewApp", () => {
+  it("sem conseguir salvar, não diz que as acertadas saíram do caderno", async () => {
+    await open();
+    await userEvent.selectOptions(screen.getByLabelText("Área"), "matematica");
+    await begin();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("cheio", "QuotaExceededError");
+    });
+    await userEvent.click(screen.getByRole("radio", { name: "C) m1-c" }));
+    await userEvent.click(screen.getByRole("button", { name: "Corrigir" }));
+    expect(
+      screen.getByText("Você acertou 1 de 1. O navegador não deixou salvar: o caderno de erros continua como estava."),
+    ).toHaveFocus();
+  });
+
   it("mostra que está carregando antes de as questões chegarem", async () => {
     render(<ReviewApp info={info} />);
     expect(screen.getByRole("status")).toHaveTextContent("Carregando as questões");

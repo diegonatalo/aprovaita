@@ -42,8 +42,8 @@ export const PrivacyPage = () => (
               <p>
                 Os tópicos que você marcou como estudados, os resultados dos questionários, o caderno de erros, os
                 simulados (inclusive um em andamento) e a sua escolha de tema claro ou escuro. Se uma versão nova do app
-                não conseguir ler o progresso antigo, uma cópia dele fica guardada até você baixá-la ou descartá-la no
-                aviso.
+                não conseguir ler o progresso antigo, uma cópia dele fica guardada até você descartá-la no aviso ou
+                apagar todos os dados.
               </p>
               <p>
                 Tudo fica no armazenamento deste navegador (localStorage), até você apagar. Para funcionar sem internet,

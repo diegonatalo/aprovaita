@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXAM } from "@/lib/exam";
-import { buildMockExam, durationSeconds, gaps, quotas } from "@/lib/mock-exam";
+import { buildMockExam, durationSeconds, gaps, mockExamSize, quotas } from "@/lib/mock-exam";
 import type { Area, Origin, Question, Subarea } from "@/types";
 
 let seq = 0;
@@ -25,6 +25,15 @@ const fullBank = (extra = 0, origin: Origin = "authored"): Question[] =>
 describe("quotas", () => {
   it("somam o total de questões da prova", () => {
     expect(quotas().reduce((n, c) => n + c.amount, 0)).toBe(EXAM.totalQuestions);
+  });
+});
+
+describe("mockExamSize", () => {
+  it("diz quantas questões o simulado sai com o banco que existe", () => {
+    expect(mockExamSize(fullBank(3), "authored")).toBe(40);
+    expect(mockExamSize([], "authored")).toBe(0);
+    const reduced = fullBank().filter((q) => q.area !== "legislacao");
+    expect(mockExamSize(reduced, "authored")).toBe(buildMockExam(reduced, "authored", { partial: true }).length);
   });
 });
 
