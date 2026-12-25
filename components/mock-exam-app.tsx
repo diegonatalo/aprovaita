@@ -108,6 +108,10 @@ export const MockExamApp = ({
         <p className="text-sm text-muted">
           40 questões (8 Português, 5 Matemática, 3 Legislação, 24 Específicos), {EXAM.durationMinutes / 60}h. Nota = acertos × 100 ÷ 40; habilitado com nota ≥ {EXAM.cutoffScore}.
         </p>
+        <p className="mt-1 text-sm text-muted">
+          O relógio da prova para se você pausar, trocar de tela ou recarregar a página. Com o app em segundo plano, ele
+          continua.
+        </p>
       </header>
 
       <BankStatus state={loaded} onRetry={loaded.retry} />

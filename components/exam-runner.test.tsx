@@ -1,5 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { exportProgress } from "@/hooks/use-progress";
 import type { ExamSession, Progress } from "@/lib/progress";
@@ -161,6 +162,26 @@ describe("ExamRunner", () => {
     await userEvent.click(screen.getByRole("button", { name: "Próxima" }));
     expect(screen.getByRole("alert")).toBeEmptyDOMElement();
     expect(stored()).toMatchObject({ answers: { q1: 0 }, current: 1 });
+  });
+
+  it("volta pausada quando a pessoa troca de tela pelo menu", async () => {
+    const screens = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />
+      </Activity>
+    );
+    history.replaceState(null, "", "/app/simulado");
+    const { rerender } = render(screens("visible"));
+    expect(screen.queryByText("Prova pausada")).not.toBeInTheDocument();
+
+    history.replaceState(null, "", "/app/progresso");
+    rerender(screens("hidden"));
+    history.replaceState(null, "", "/app/simulado");
+    rerender(screens("visible"));
+    expect(screen.getByText("Prova pausada")).toBeVisible();
+
+    await userEvent.click(screen.getAllByRole("button", { name: "Continuar" })[0]);
+    expect(screen.getByText("Enunciado q1")).toBeVisible();
   });
 
   it("pausar esconde a questão até continuar", async () => {

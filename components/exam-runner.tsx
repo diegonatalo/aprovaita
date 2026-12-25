@@ -158,6 +158,15 @@ export const ExamRunner = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused]);
 
+  // Ao trocar de tela pelo menu, a prova fica escondida, com o relógio parado: ela volta pausada,
+  // para o tempo só correr de novo quando a pessoa quiser.
+  useEffect(() => {
+    const path = location.pathname;
+    return () => {
+      if (location.pathname !== path) setPaused(true);
+    };
+  }, []);
+
   // Grava a cada ação do usuário.
   useEffect(() => {
     if (!closed.current) persist();
@@ -333,7 +342,10 @@ export const ExamRunner = ({
 
       {paused ? (
         <div className="rounded-2xl border border-dashed border-border p-8 text-center">
-          <p className="mb-3 font-semibold">Prova pausada</p>
+          <p className="font-semibold">Prova pausada</p>
+          <p className="mt-1 mb-3 text-sm text-muted">
+            O relógio também para quando você sai desta tela. Ele volta a correr quando você continuar.
+          </p>
           <button
             onClick={() => {
               pendingFocus.current = "heading";

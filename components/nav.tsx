@@ -99,7 +99,7 @@ export const Nav = () => {
         </nav>
 
         <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-          <span className="text-xs text-muted">Prova em 06/12/2026</span>
+          <span className="text-xs text-muted">Prova: 06/12/2026</span>
           <ThemeButton />
         </div>
       </aside>
