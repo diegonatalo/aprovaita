@@ -122,14 +122,15 @@ describe("ExamRunner", () => {
       </>
     );
     const { rerender } = render(screens("1"));
-    // A região do aviso já existe antes da mensagem.
-    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+    // O segundo alerta é o da própria prova. A região do aviso já existe antes da mensagem.
+    const notice = () => screen.getAllByRole("alert")[0];
+    expect(notice()).toBeEmptyDOMElement();
 
     await finish();
     expect(onFinished).toHaveBeenCalledTimes(1);
     expect(stored()?.answers).toEqual({ q1: 0, q2: 3 });
     expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
-    expect(screen.getByRole("alert")).toHaveTextContent("Seu progresso não está sendo salvo");
+    expect(notice()).toHaveTextContent("Seu progresso não está sendo salvo");
     expect(screen.getByRole("button", { name: "Exportar backup" })).toBeInTheDocument();
     // O backup leva o que o navegador não gravou.
     expect(JSON.parse(exportProgress())).toMatchObject({ mistakes: ["q2"], attempts: [{ mockExam: "A", correct: 1 }] });
@@ -141,7 +142,25 @@ describe("ExamRunner", () => {
     const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY)!) as Progress;
     expect(saved.attempts).toHaveLength(1);
     expect(saved.mistakes).toEqual(["q2"]);
+    expect(notice()).toBeEmptyDOMElement();
+  });
+
+  it("sem conseguir gravar o andamento, avisa durante a prova e some quando volta a gravar", async () => {
+    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
+    // A região do aviso já existe antes da mensagem.
     expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("cheio", "QuotaExceededError");
+    });
+    await userEvent.click(screen.getByRole("radio", { name: "A) q1-a" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("O andamento desta prova não está sendo salvo.");
+    expect(stored()?.answers).toEqual({});
+
+    full.mockRestore();
+    await userEvent.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+    expect(stored()).toMatchObject({ answers: { q1: 0 }, current: 1 });
   });
 
   it("pausar esconde a questão até continuar", async () => {

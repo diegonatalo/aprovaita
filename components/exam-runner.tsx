@@ -45,6 +45,8 @@ export const ExamRunner = ({
   const [confirming, setConfirming] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [endedElsewhere, setEndedElsewhere] = useState(false);
+  // O navegador recusou a última gravação do andamento (armazenamento cheio ou bloqueado).
+  const [unsaved, setUnsaved] = useState(false);
   const finishButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
@@ -102,6 +104,7 @@ export const ExamRunner = ({
       current: moved ? u.current : (readExamSession()?.current ?? u.current),
       remainingSeconds: u.remaining,
     });
+    setUnsaved(!saved);
     if (!saved) return;
     wrote.current = true;
     base.current = { answers: u.answers, flagged: u.flagged, current: u.current };
@@ -290,6 +293,16 @@ export const ExamRunner = ({
         <button ref={finishButton} onClick={() => setConfirming(true)} className="btn btn-primary btn-sm">
           Finalizar
         </button>
+      </div>
+
+      <div role="alert">
+        {unsaved && (
+          <p className="rounded-2xl border-2 border-error bg-card p-4 text-sm">
+            <strong>O andamento desta prova não está sendo salvo.</strong> O navegador recusou a gravação
+            (armazenamento cheio ou bloqueado). Dá para continuar e finalizar, mas não feche nem recarregue esta aba:
+            o que você respondeu desde a última gravação se perde.
+          </p>
+        )}
       </div>
 
       {confirming && (
