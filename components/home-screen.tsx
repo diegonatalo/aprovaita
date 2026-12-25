@@ -25,8 +25,7 @@ export const HomeScreen = () => {
             </h1>
           </div>
           <div>
-            <p className="mb-1 text-sm font-medium text-white/75">Faltam para a prova de 06/12/2026</p>
-            <Countdown targetISO={EXAM.examDate} />
+            <Countdown targetISO={EXAM.examDate} date="06/12/2026" />
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Link href="/app/simulado" className="btn bg-white text-[#0c3d52] hover:bg-white/90">

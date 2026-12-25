@@ -10,24 +10,38 @@ function subscribeClock(f: () => void) {
 }
 
 /** Contagem regressiva grande, pensada para o fundo escuro do herói da Home. */
-export const Countdown = ({ targetISO }: { targetISO: string }) => {
+export const Countdown = ({ targetISO, date }: { targetISO: string; date: string }) => {
   // arredonda ao minuto para o snapshot ser estável entre leituras
   const now = useSyncExternalStore(
     subscribeClock,
     () => Math.floor(Date.now() / 60_000) * 60_000,
     () => 0,
   );
-  if (!now) return <p className="font-display text-5xl font-extrabold">—</p>;
-  const ms = new Date(targetISO).getTime() - now;
-  if (ms <= 0) return <p className="font-display text-2xl font-bold">A prova já aconteceu.</p>;
+  const ms = now ? new Date(targetISO).getTime() - now : 0;
+  const label = (
+    <p className="mb-1 text-sm font-medium text-white/75">
+      {ms > 0 ? `Faltam para a prova de ${date}` : `Prova de ${date}`}
+    </p>
+  );
+  if (ms <= 0) {
+    return (
+      <>
+        {label}
+        <p className={`font-display font-bold ${now ? "text-2xl" : "text-5xl"}`}>{now ? "A prova já aconteceu." : "—"}</p>
+      </>
+    );
+  }
   const days = Math.floor(ms / 86_400_000);
   const hours = Math.floor((ms % 86_400_000) / 3_600_000);
   return (
-    <p className="flex items-baseline gap-2">
-      <span className="font-display text-6xl font-extrabold leading-none tabular-nums sm:text-7xl">{days}</span>
-      <span className="text-lg font-semibold">dias</span>
-      <span className="text-base opacity-75">e {hours}h</span>
-    </p>
+    <>
+      {label}
+      <p className="flex items-baseline gap-2">
+        <span className="font-display text-6xl font-extrabold leading-none tabular-nums sm:text-7xl">{days}</span>
+        <span className="text-lg font-semibold">dias</span>
+        <span className="text-base opacity-75">e {hours}h</span>
+      </p>
+    </>
   );
 };
 
