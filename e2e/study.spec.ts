@@ -56,6 +56,28 @@ test("um simulado em andamento sobrevive a recarregar a página", async ({ page 
   await expect(page.getByRole("heading", { name: /^Resultado — Simulado A/ })).toBeVisible();
 });
 
+test("sair do simulado pelo menu para o relógio, e a prova volta pausada", async ({ page }) => {
+  await page.goto("/app/simulado");
+  await page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Simulado A — questões autorais" }) })
+    .getByRole("button", { name: /^Iniciar/ })
+    .click();
+  await expect(page.getByRole("timer")).toBeVisible();
+
+  const menu = page.getByRole("navigation", { name: "Principal" });
+  await menu.getByRole("link", { name: "Progresso" }).click();
+  await expect(page).toHaveURL(/\/app\/progresso$/);
+  await menu.getByRole("link", { name: "Simulado" }).click();
+  await expect(page.getByText("Prova pausada")).toBeVisible();
+
+  const stopped = await page.getByRole("timer").textContent();
+  await page.waitForTimeout(1500);
+  await expect(page.getByRole("timer")).toHaveText(stopped!);
+  await page.getByRole("button", { name: "Continuar" }).first().click();
+  await expect(page.getByRole("timer")).not.toHaveText(stopped!);
+});
+
 test("a confirmação de finalizar recebe o foco e fecha com Esc", async ({ page }) => {
   await page.goto("/app/simulado");
   await page
