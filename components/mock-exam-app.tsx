@@ -7,7 +7,7 @@ import { Result } from "./result";
 import { AREA_NAMES, SUBAREA_NAMES, EXAM } from "@/lib/exam";
 import { formatDate, formatScore, formatTime } from "@/lib/format";
 import { isInBank } from "@/lib/grading";
-import { durationSeconds, gaps, buildMockExam } from "@/lib/mock-exam";
+import { durationSeconds, gaps, buildMockExam, mockExamSize } from "@/lib/mock-exam";
 import { useBank } from "@/hooks/use-bank";
 import { useProgress } from "@/hooks/use-progress";
 import { clearExamSession, saveExamSession, useStoredExamSession } from "@/hooks/use-exam-session";
@@ -162,8 +162,7 @@ export const MockExamApp = ({
         {(["A", "B"] as const).map((which) => {
           const missing = gaps(index, ORIGIN[which]);
           const available = index.filter((q) => q.origin === ORIGIN[which]).length;
-          // só o tamanho importa aqui; rand fixo evita sortear a cada renderização
-          const reduced = buildMockExam(index, ORIGIN[which], { partial: true, rand: () => 0 }).length;
+          const reduced = mockExamSize(index, ORIGIN[which]);
           return (
             <section key={which} className="space-y-3 card p-4">
               <h2 className="font-bold">{TITLE[which]}</h2>

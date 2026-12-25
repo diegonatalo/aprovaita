@@ -36,6 +36,10 @@ export function gaps(bank: QuestionMeta[], origin: Origin): Gap[] {
     .filter((l) => l.isAvailable < l.required);
 }
 
+/** Tamanho do maior simulado que o banco monta: 40 com ele completo, menos com lacunas. */
+export const mockExamSize = (bank: QuestionMeta[], origin: Origin): number =>
+  EXAM.totalQuestions - gaps(bank, origin).reduce((sum, gap) => sum + gap.required - gap.isAvailable, 0);
+
 function shuffle<T>(list: T[], rand: () => number = Math.random): T[] {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {

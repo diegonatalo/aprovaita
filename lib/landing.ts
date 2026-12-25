@@ -1,11 +1,21 @@
+import { loadBankIndex } from "@/lib/bank";
 import { EXAM } from "@/lib/exam";
+import { mockExamSize } from "@/lib/mock-exam";
 
 /** Textos da landing (`/`). As seções ficam em `components/landing/`. */
+
+const { portugues, matematica, legislacao, especificos } = EXAM.distribution;
+/** Quantas questões reais o banco tem para um simulado (menos que a prova enquanto faltar alguma). */
+const realQuestions = mockExamSize(loadBankIndex().index, "exam");
+const realExam =
+  realQuestions < EXAM.totalQuestions
+    ? `O de questões reais da VUNESP tem ${realQuestions} por enquanto`
+    : `O de questões reais da VUNESP também tem ${realQuestions}`;
 
 export const HERO = {
   kicker: `${EXAM.position} · ${EXAM.exam}`,
   title: "Estude para o concurso da Câmara de Itanhaém num lugar só.",
-  subtitle: `Todo o conteúdo do edital organizado em tópicos, com explicação e questões comentadas, simulados de ${EXAM.totalQuestions} questões no tempo da prova e um caderno com tudo o que você errou.`,
+  subtitle: `Todo o conteúdo do edital organizado em tópicos, com explicação e questões comentadas, simulados no tempo da prova e um caderno com tudo o que você errou.`,
   note: "Grátis, sem cadastro e funciona no celular, até sem internet.",
 };
 
@@ -18,7 +28,7 @@ export const STEPS: Step[] = [
   },
   {
     title: "Treine no tempo da prova",
-    text: `Simulados de ${EXAM.totalQuestions} questões com cronômetro de ${EXAM.durationMinutes / 60} horas e a mesma divisão por área do edital.`,
+    text: `O simulado autoral tem ${EXAM.totalQuestions} questões em ${EXAM.durationMinutes / 60} horas, como a prova: ${portugues} de Português, ${matematica} de Matemática, ${legislacao} de Legislação e ${especificos} de Específicos.`,
   },
   {
     title: "Revise o que errou",
@@ -39,7 +49,7 @@ export const FEATURES: Feature[] = [
   {
     icon: "exam",
     title: "Simulados cronometrados",
-    text: `${EXAM.totalQuestions} questões por simulado, na proporção de cada área, com correção na hora.`,
+    text: `O simulado de questões autorais tem ${EXAM.totalQuestions} questões, como a prova. ${realExam}. A correção sai na hora.`,
   },
   {
     icon: "review",
