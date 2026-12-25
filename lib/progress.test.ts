@@ -29,6 +29,64 @@ describe("parseProgress", () => {
   });
 });
 
+// Como o app grava desde o formato 2. Se isto deixar de ser lido, alguém perde o progresso.
+describe("compatibilidade com o progresso já salvo", () => {
+  const saved = {
+    version: 2,
+    topics: { "portugues/crase": "seen", "matematica/porcentagem": "mastered", "legislacao/normas-camara-2025": "unseen" },
+    quizzes: {
+      "portugues/crase": { A: { correct: 0, total: 5, data: "2026-11-20T21:03:11.402Z" } },
+      "matematica/porcentagem": {
+        A: { correct: 5, total: 5, data: "2026-11-21T10:00:00.000Z" },
+        B: { correct: 2, total: 4, data: "2026-11-21T10:20:00.000Z" },
+      },
+    },
+    mistakes: ["por-crase-a01"],
+    attempts: [
+      {
+        id: "A-1795430000000",
+        mockExam: "A",
+        startedAt: "2026-11-22T12:00:00.000Z",
+        seconds: 10800,
+        order: ["q1", "q2"],
+        answers: { q1: 4, q2: null },
+        correct: 20,
+        total: 40,
+        score: 50,
+        partial: false,
+        qualified: true,
+        byArea: { portugues: { correct: 4, total: 8 }, especificos: { correct: 16, total: 24 } },
+      },
+      {
+        id: "B-1795530000000",
+        mockExam: "B",
+        startedAt: "2026-11-23T12:00:00.000Z",
+        // relógio do aparelho atrasado durante a prova
+        seconds: -3600,
+        order: ["q3"],
+        answers: {},
+        correct: 0,
+        total: 36,
+        score: 0,
+        partial: true,
+        qualified: null,
+        byArea: {},
+      },
+    ],
+  };
+
+  it("lê tudo, sem mudar nada, e o backup dele volta igual", () => {
+    expect(isCurrentProgressText(JSON.stringify(saved))).toBe(true);
+    expect(parseProgress(saved)).toEqual(saved);
+    expect(parseBackup(backupJson(parseProgress(saved)))).toEqual({ ok: true, progress: saved });
+  });
+
+  it("continua lendo o que um backup antigo trouxe, mesmo com data ou nota impossível", () => {
+    const imported = { ...saved, attempts: [{ ...saved.attempts[0], startedAt: "ontem", score: 9999 }] };
+    expect(parseProgress(imported)).toEqual(imported);
+  });
+});
+
 describe("parseExamSession", () => {
   const valid = {
     mockExam: "A",
@@ -68,6 +126,15 @@ describe("isCurrentProgressText", () => {
     expect(isCurrentProgressText(JSON.stringify(EMPTY_PROGRESS))).toBe(true);
     expect(isCurrentProgressText(JSON.stringify({ version: 1 }))).toBe(false);
     expect(isCurrentProgressText("{quebrado")).toBe(false);
+    expect(isCurrentProgressText(JSON.stringify({ version: SCHEMA_VERSION }))).toBe(true);
+  });
+
+  it("não reconhece progresso da versão atual com registro quebrado", () => {
+    for (const broken of [{ attempts: [null] }, { attempts: [{ id: "t1" }] }, { quizzes: { "a/b": null } }, { mistakes: [1] }, { topics: [] }]) {
+      const raw = { ...EMPTY_PROGRESS, ...broken };
+      expect(isCurrentProgressText(JSON.stringify(raw)), JSON.stringify(broken)).toBe(false);
+      expect(parseProgress(raw)).toBe(EMPTY_PROGRESS);
+    }
   });
 });
 
@@ -170,6 +237,25 @@ describe("parseBackup", () => {
     const withoutAttempts: Partial<typeof progress> = { ...progress };
     delete withoutAttempts.attempts;
     expect(parseBackup(JSON.stringify(withoutAttempts)).ok).toBe(false);
+  });
+
+  it("recusa data que não existe, nota fora de 0 a 100 e mais acertos que questões", () => {
+    const quiz = { correct: 3, total: 5, data: "2026-11-20" };
+    for (const broken of [
+      { attempts: [{ ...attempt, startedAt: "ontem" }] },
+      { attempts: [{ ...attempt, startedAt: "2026-13-45" }] },
+      { attempts: [{ ...attempt, score: 9999 }] },
+      { attempts: [{ ...attempt, score: -1 }] },
+      { attempts: [{ ...attempt, correct: 3 }] },
+      { attempts: [{ ...attempt, byArea: { portugues: { correct: 3, total: 2 } } }] },
+      { quizzes: { "a/b": { A: { ...quiz, data: "ontem" } } } },
+      { quizzes: { "a/b": { B: { ...quiz, correct: 6 } } } },
+    ]) {
+      expect(parseBackup(JSON.stringify({ ...progress, ...broken })), JSON.stringify(broken)).toEqual({
+        ok: false,
+        error: "Arquivo não parece ser um backup de progresso do Aprovaita.",
+      });
+    }
   });
 });
 
