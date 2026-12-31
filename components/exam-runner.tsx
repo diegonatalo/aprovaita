@@ -17,8 +17,9 @@ import { mergeExamEdits, type ExamSession, type Attempt } from "@/lib/progress";
 import type { RenderedQuestion } from "@/types";
 
 /**
- * A prova. Foco: ao começar, ao voltar da pausa e ao escolher uma questão na folha de respostas,
- * vai para o título "Simulado A — questão N de 40"; ao limpar a resposta, para a alternativa A.
+ * A prova. Foco: ao começar, ao voltar da pausa e ao trocar de questão (Anterior, Próxima ou folha
+ * de respostas), vai para o título "Simulado A — questão N de 40", que fica no alto da tela; ao
+ * limpar a resposta, para a alternativa A.
  * "Anterior" e "Próxima" usam `aria-disabled` nas pontas, para o foco não cair no `<body>`.
  * A barra do cronômetro é fixa: a altura dela vai para `--exam-bar`, que entra no
  * `scroll-padding-top` (app/globals.css) e impede que ela cubra o foco.
@@ -243,6 +244,11 @@ export const ExamRunner = ({
     return () => document.removeEventListener("keydown", onKey);
   }, [confirming]);
 
+  function goTo(i: number) {
+    pendingFocus.current = "heading";
+    setCurrent(i);
+  }
+
   function closeConfirm() {
     setConfirming(false);
     finishButton.current?.focus();
@@ -368,14 +374,14 @@ export const ExamRunner = ({
             />
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={() => !atStart && setCurrent((a) => Math.max(0, a - 1))}
+                onClick={() => !atStart && goTo(current - 1)}
                 aria-disabled={atStart}
                 className="btn btn-ghost"
               >
                 Anterior
               </button>
               <button
-                onClick={() => !atEnd && setCurrent((a) => Math.min(questions.length - 1, a + 1))}
+                onClick={() => !atEnd && goTo(current + 1)}
                 aria-disabled={atEnd}
                 className="btn btn-ghost"
               >
@@ -418,8 +424,7 @@ export const ExamRunner = ({
                 flagged={flagged}
                 current={current}
                 onGo={(i) => {
-                  pendingFocus.current = "heading";
-                  setCurrent(i);
+                  goTo(i);
                   setSheetOpen(false);
                 }}
               />

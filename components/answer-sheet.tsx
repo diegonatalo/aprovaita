@@ -32,7 +32,7 @@ export const AnswerSheet = ({
               aria-label={`Questão ${i + 1}${answered ? ", respondida" : ", em branco"}${isFlagged ? ", marcada para revisar" : ""}`}
               aria-current={i === current ? "true" : undefined}
               className={`relative h-10 rounded-xl border text-sm font-semibold transition ${
-                answered ? "border-accent bg-accent-soft text-accent" : "border-border"
+                answered ? "border-accent bg-accent-soft text-accent" : "border-control"
               } ${i === current ? "ring-2 ring-accent" : ""}`}
             >
               {i + 1}

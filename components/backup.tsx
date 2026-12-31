@@ -66,7 +66,9 @@ export const Backup = () => {
           <input type="file" accept="application/json" className="sr-only" onChange={(e) => importData(e.currentTarget)} />
         </label>
       </div>
-      {message && <p role="status" className="text-sm">{message}</p>}
+      <p role="status" className="text-sm">
+        {message}
+      </p>
     </section>
   );
 };

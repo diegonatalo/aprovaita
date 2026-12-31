@@ -92,7 +92,7 @@ export const LandingPage = () => (
             <Link href="/app" className="btn bg-white text-[#0c3d52] hover:bg-white/90">
               Começar a estudar
             </Link>
-            <InPageLink href="#como-funciona" className="btn border border-white/40 text-white hover:bg-white/10">
+            <InPageLink href="#como-funciona" className="btn border border-white/60 text-white hover:bg-white/10">
               Ver como funciona
             </InPageLink>
           </div>

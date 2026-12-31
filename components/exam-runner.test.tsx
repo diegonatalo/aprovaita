@@ -71,6 +71,14 @@ describe("ExamRunner", () => {
     expect(screen.getByRole("radio", { name: "A) q1-a" })).toHaveFocus();
   });
 
+  it("Próxima e Anterior levam o foco ao título da questão nova", async () => {
+    render(<ExamRunner initial={session()} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Simulado A — questão 2 de 3" })).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Anterior" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Simulado A — questão 1 de 3" })).toHaveFocus();
+  });
+
   it("na última questão, Próxima fica aria-disabled e mantém o foco", async () => {
     render(<ExamRunner initial={session({ current: 2 })} bank={bank} onFinished={vi.fn()} onExit={vi.fn()} />);
     const next = screen.getByRole("button", { name: "Próxima" });

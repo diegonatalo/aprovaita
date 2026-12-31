@@ -7,7 +7,7 @@ import { Result } from "./result";
 import { AREA_NAMES, SUBAREA_NAMES, EXAM } from "@/lib/exam";
 import { formatDate, formatScore, formatTime } from "@/lib/format";
 import { isInBank } from "@/lib/grading";
-import { durationSeconds, gaps, buildMockExam, mockExamSize } from "@/lib/mock-exam";
+import { durationSeconds, drawable, gaps, buildMockExam, mockExamSize } from "@/lib/mock-exam";
 import { useBank } from "@/hooks/use-bank";
 import { useProgress } from "@/hooks/use-progress";
 import { clearExamSession, saveExamSession, useStoredExamSession } from "@/hooks/use-exam-session";
@@ -165,12 +165,17 @@ export const MockExamApp = ({
       <div className="grid gap-4 sm:grid-cols-2">
         {(["A", "B"] as const).map((which) => {
           const missing = gaps(index, ORIGIN[which]);
-          const available = index.filter((q) => q.origin === ORIGIN[which]).length;
+          const available = drawable(index, ORIGIN[which]).length;
+          const outOfSyllabus = index.filter((q) => q.origin === ORIGIN[which]).length - available;
           const reduced = mockExamSize(index, ORIGIN[which]);
           return (
             <section key={which} className="space-y-3 card p-4">
               <h2 className="font-bold">{TITLE[which]}</h2>
-              <p className="text-sm text-muted">{available} questões no banco.</p>
+              <p className="text-sm text-muted">
+                {available} questões no banco.
+                {outOfSyllabus > 0 &&
+                  ` Mais ${outOfSyllabus}, de assuntos fora do programa do edital, ficam só no estudo por tópico.`}
+              </p>
               {missing.length > 0 && (
                 <details className="text-sm">
                   <summary className="cursor-pointer text-warning">

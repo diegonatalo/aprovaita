@@ -29,7 +29,7 @@
       "10 dias."
     ],
     "answerKey": 3,
-    "explanation": "Correta: D. Regra de três inversa: 6 × 12 = 72 servidor-dias, e 72/9 = 8. A e B: não resultam do produto constante. C e E: tratam a relação como direta ou erram a conta."
+    "explanation": "Correta: D. Regra de três inversa: 6 × 12 = 72 servidor-dias, e 72/9 = 8. As demais alternativas não mantêm o produto constante de 72 servidor-dias."
   },
   {
     "id": "MAT-RAZ-A3",
@@ -93,7 +93,7 @@
       "20 dias."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A. Trabalho total: 4 × 6 × 15 = 360 pedreiro·hora·dia. Com 6 pedreiros e 5 h por dia: 360 ÷ (6 × 5) = 12 dias. B: ignora a mudança de horas. C, D e E: tratam alguma grandeza como direta em vez de inversa."
+    "explanation": "Correta: A. Trabalho total: 4 × 6 × 15 = 360 pedreiro·hora·dia. Com 6 pedreiros e 5 h por dia: 360 ÷ (6 × 5) = 12 dias. B: ignora a mudança de horas. D: ignora a mudança no número de pedreiros (15 × 6 ÷ 5 = 18). C e E: não resultam do cálculo."
   },
   {
     "id": "MAT-RAZ-A7",
@@ -109,6 +109,6 @@
       "9 horas."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A. Cada máquina imprime 4.500 ÷ (3 × 5) = 300 folhas por hora. Cinco máquinas imprimem 1.500 por hora, e 9.000 ÷ 1.500 = 6 horas. B: esquece que são mais folhas. As demais não resultam do cálculo."
+    "explanation": "Correta: A. Cada máquina imprime 4.500 ÷ (3 × 5) = 300 folhas por hora. Cinco máquinas imprimem 1.500 por hora, e 9.000 ÷ 1.500 = 6 horas. B: repete o tempo do enunciado, sem considerar que mudaram as máquinas e as folhas. As demais não resultam do cálculo."
   }
 ]

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { THEME_COLORS } from "@/lib/theme-color";
 import { TOPIC_PATH } from "./fixtures";
 
 const PAGES = [
@@ -42,6 +43,31 @@ test("a página inicial apresenta o Aprova Ita e leva ao app", async ({ page }) 
   await page.getByRole("main").getByRole("link", { name: "Começar a estudar" }).first().click();
   await expect(page).toHaveURL("/app");
   expect(errors).toEqual([]);
+});
+
+test.describe("barra do navegador", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("segue o tema escolhido, e não o do sistema, ao abrir, trocar e navegar", async ({ page }) => {
+    const color = page.locator('meta[name="theme-color"]');
+    await page.goto("/app");
+    await expect(page.getByRole("button", { name: "Mudar para tema claro" })).toBeVisible();
+    await expect(color).toHaveAttribute("content", THEME_COLORS.dark);
+
+    await page.getByRole("button", { name: "Mudar para tema claro" }).click();
+    await expect(color).toHaveAttribute("content", THEME_COLORS.light);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Mudar para tema escuro" })).toBeVisible();
+    await expect(color).toHaveAttribute("content", THEME_COLORS.light);
+
+    await page.getByRole("button", { name: "Mudar para tema escuro" }).click();
+    await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Progresso" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Progresso" })).toBeVisible();
+    await expect(color).toHaveAttribute("content", THEME_COLORS.dark);
+    await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Início" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Progresso" })).toBeHidden();
+    await expect(color).toHaveAttribute("content", THEME_COLORS.dark);
+  });
 });
 
 test("os endereços antigos redirecionam para /app", async ({ request }) => {

@@ -20,6 +20,7 @@
     "area": "matematica",
     "topicSlug": "estatistica-tabelas",
     "origin": "authored",
+    "outOfSyllabus": true,
     "statement": "A mediana do conjunto de valores 3, 9, 5, 7 e 11 é",
     "choices": [
       "5.",
@@ -36,6 +37,7 @@
     "area": "matematica",
     "topicSlug": "estatistica-tabelas",
     "origin": "authored",
+    "outOfSyllabus": true,
     "statement": "A moda do conjunto 2, 3, 3, 4, 5, 3, 6 é",
     "choices": [
       "2.",
@@ -52,6 +54,7 @@
     "area": "matematica",
     "topicSlug": "estatistica-tabelas",
     "origin": "authored",
+    "outOfSyllabus": true,
     "statement": "Em uma avaliação, a prova teórica tem peso 2 e a prova prática tem peso 3. Um candidato tirou 6 na teórica e 9 na prática. Sua média ponderada é",
     "choices": [
       "7,8.",

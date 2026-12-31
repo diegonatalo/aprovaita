@@ -62,6 +62,15 @@ describe("MockExamApp", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Simulados" })).toHaveFocus();
   });
 
+  it("conta à parte as questões de fora do programa do edital, que não entram no simulado", async () => {
+    render(<MockExamApp index={[index[0], { ...index[1], outOfSyllabus: true }]} info={{}} />);
+    expect(screen.getByText(/^1 questões no banco\. Mais 1, de assuntos fora do programa/)).toBeInTheDocument();
+    const start = screen.getByRole("button", { name: "Iniciar simulado reduzido (1 questões)" });
+    await waitFor(() => expect(start).toBeEnabled());
+    await userEvent.click(start);
+    expect(screen.getByRole("heading", { level: 1, name: "Simulado A — questão 1 de 1" })).toBeInTheDocument();
+  });
+
   it("mostra a prova em andamento válida para retomar", async () => {
     store(session());
     render(<MockExamApp index={index} info={{}} />);

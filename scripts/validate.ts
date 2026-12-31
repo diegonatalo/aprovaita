@@ -61,6 +61,8 @@ function check(q: Question, where: string, expected: "authored" | "exam", slug: 
   } else if (q.source) {
     mistakes.push(`${r}: questão autoral não pode ter "fonte" (evita passar autoral por banca)`);
   }
+  if (q.outOfSyllabus !== undefined && q.outOfSyllabus !== true)
+    mistakes.push(`${r}: "outOfSyllabus" só pode ser true (ou ficar de fora)`);
   if (area === "especificos" && !q.subarea) mistakes.push(`${r}: Específicos exige subarea`);
 }
 

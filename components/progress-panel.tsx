@@ -33,8 +33,11 @@ const Bar = ({ value, label }: { value: number; label: string }) => {
   );
 };
 
-export const ProgressPanel = ({ topics }: { topics: TopicSummary[] }) => {
+/** `questionIds`: as questões do banco. O caderno salvo pode ter ids que saíram dele, e a revisão não os mostra. */
+export const ProgressPanel = ({ topics, questionIds }: { topics: TopicSummary[]; questionIds: string[] }) => {
   const p = useProgress();
+  const inBank = new Set(questionIds);
+  const mistakes = p.mistakes.filter((id) => inBank.has(id)).length;
 
   // desempenho nos quizzes por tópico (A + B somados)
   const performance = topics.map((t) => {
@@ -84,9 +87,9 @@ export const ProgressPanel = ({ topics }: { topics: TopicSummary[] }) => {
         ) : (
           <p className="text-sm text-muted">Todos os tópicos foram vistos e nenhum está fraco. Faça um simulado completo.</p>
         )}
-        {p.mistakes.length > 0 && (
+        {mistakes > 0 && (
           <p className="mt-2 text-sm text-muted">
-            Você tem {p.mistakes.length} questão(ões) no{" "}
+            Você tem {mistakes} questão(ões) no{" "}
             <Link href="/app/revisao" className="text-accent underline">caderno de erros</Link>.
           </p>
         )}

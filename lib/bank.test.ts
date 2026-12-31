@@ -31,10 +31,9 @@ describe("banco para simulado e revisão", () => {
   it("o índice tem todas as questões, sem os textos", () => {
     const { index, info } = loadBankIndex();
     expect(index.map((q) => q.id)).toEqual(questions.map((q) => q.id));
-    for (const q of index) {
-      expect(Object.keys(q).sort()).toEqual(
-        q.subarea ? ["area", "id", "origin", "subarea", "topicSlug"] : ["area", "id", "origin", "topicSlug"],
-      );
+    for (const [i, q] of index.entries()) {
+      const { id, area, subarea, topicSlug, origin, outOfSyllabus } = questions[i];
+      expect(q).toEqual({ id, area, subarea, topicSlug, origin, outOfSyllabus });
     }
     expect(Object.keys(info).length).toBeGreaterThan(0);
   });

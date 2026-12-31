@@ -145,6 +145,20 @@ test.describe("foco", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Simulados" })).toBeFocused();
   });
 
+  test("no celular, Próxima leva ao começo da questão nova", async ({ page }) => {
+    // Tela baixa: a questão nunca cabe inteira, e o botão fica no pé da página.
+    await page.setViewportSize({ width: 375, height: 560 });
+    await startExam(page);
+    const next = page.getByRole("button", { name: "Próxima" });
+    await next.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await next.click();
+    const heading = page.getByRole("heading", { level: 1, name: /^Simulado A — questão 2 de \d+$/ });
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("group").first()).toBeInViewport();
+  });
+
   test("no celular, as barras fixas não cobrem o controle focado na prova", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await startExam(page);
