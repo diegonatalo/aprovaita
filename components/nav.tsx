@@ -44,7 +44,7 @@ export const ThemeButton = ({ className = "" }: { className?: string }) => {
     <button
       onClick={toggle}
       aria-label={dark ? "Mudar para tema claro" : "Mudar para tema escuro"}
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-muted transition hover:text-accent ${className}`}
+      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-control bg-card text-muted transition hover:text-accent ${className}`}
     >
       <Icon name={dark ? "sun" : "moon"} className="h-[1.15rem] w-[1.15rem]" />
     </button>
