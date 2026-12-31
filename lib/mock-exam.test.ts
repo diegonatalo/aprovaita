@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { loadBankIndex } from "@/lib/bank";
 import { EXAM } from "@/lib/exam";
 import { buildMockExam, durationSeconds, gaps, mockExamSize, quotas } from "@/lib/mock-exam";
 import type { Area, Origin, Question, Subarea } from "@/types";
@@ -93,6 +94,25 @@ describe("buildMockExam", () => {
     const bank = fullBank();
     const exam = buildMockExam(bank, "authored", { avoid: new Set(bank.map((q) => q.id)) });
     expect(exam).toHaveLength(EXAM.totalQuestions);
+  });
+
+  it("não sorteia nem conta questão de fora do programa do edital", () => {
+    const outside = fullBank().map((q): Question => ({ ...q, outOfSyllabus: true }));
+    const exam = buildMockExam([...outside, ...fullBank()], "authored");
+    expect(exam).toHaveLength(EXAM.totalQuestions);
+    expect(exam.filter((q) => q.outOfSyllabus)).toEqual([]);
+    expect(gaps(outside, "authored")).toHaveLength(quotas().length);
+  });
+
+  it("com o banco de verdade, completa as cotas só com o que está no programa", () => {
+    const { index } = loadBankIndex();
+    expect(index.some((q) => q.outOfSyllabus)).toBe(true);
+    expect(gaps(index, "authored")).toEqual([]);
+    for (let i = 0; i < 200; i++) {
+      const exam = buildMockExam(index, "authored");
+      expect(exam).toHaveLength(EXAM.totalQuestions);
+      expect(exam.filter((q) => q.outOfSyllabus).map((q) => q.id)).toEqual([]);
+    }
   });
 
   it("é determinística com o mesmo gerador aleatório", () => {

@@ -15,6 +15,10 @@ export function quotas(): { area: Area; subarea?: Subarea; amount: number }[] {
   return list;
 }
 
+/** As questões que podem cair no simulado: as da origem pedida, sem as de fora do programa do edital. */
+export const drawable = <Q extends QuestionMeta>(bank: Q[], origin: Origin): Q[] =>
+  bank.filter((q) => q.origin === origin && !q.outOfSyllabus);
+
 export type Gap = {
   area: Area;
   subarea?: Subarea;
@@ -24,14 +28,13 @@ export type Gap = {
 
 /** Quantas questões faltam no banco para montar um simulado completo. */
 export function gaps(bank: QuestionMeta[], origin: Origin): Gap[] {
+  const pool = drawable(bank, origin);
   return quotas()
     .map((c) => ({
       area: c.area,
       subarea: c.subarea,
       required: c.amount,
-      isAvailable: bank.filter(
-        (q) => q.origin === origin && q.area === c.area && (!c.subarea || q.subarea === c.subarea),
-      ).length,
+      isAvailable: pool.filter((q) => q.area === c.area && (!c.subarea || q.subarea === c.subarea)).length,
     }))
     .filter((l) => l.isAvailable < l.required);
 }
@@ -63,11 +66,10 @@ export function buildMockExam<Q extends QuestionMeta>(
   if (!partial && gaps(bank, origin).length) {
     throw new Error("Banco insuficiente para montar o simulado.");
   }
+  const pool = drawable(bank, origin);
   const chosen: Q[] = [];
   for (const c of quotas()) {
-    const candidates = bank.filter(
-      (q) => q.origin === origin && q.area === c.area && (!c.subarea || q.subarea === c.subarea),
-    );
+    const candidates = pool.filter((q) => q.area === c.area && (!c.subarea || q.subarea === c.subarea));
     // prefere questões ainda não usadas ("refazer com questões novas"), completa com as demais
     const newOnes = shuffle(candidates.filter((q) => !avoid.has(q.id)), rand);
     const old = shuffle(candidates.filter((q) => avoid.has(q.id)), rand);

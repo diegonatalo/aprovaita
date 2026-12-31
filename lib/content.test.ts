@@ -49,6 +49,16 @@ describe("conteúdo do banco", () => {
     }
   });
 
+  it("marca as questões dos assuntos que as explicações dizem estar fora do programa do edital", () => {
+    const outside = loadBank().questions.filter((q) => q.outOfSyllabus);
+    const subject = /mediana|\bmoda\b|média ponderada|juros simples/i;
+    const expected = loadBank().questions.filter(
+      (q) => q.topicSlug === "ortografia-acentuacao" || (q.area === "matematica" && subject.test(q.statement)),
+    );
+    expect(outside.map((q) => q.id)).toEqual(expected.map((q) => q.id));
+    expect(outside).toHaveLength(9);
+  });
+
   it("lê content/ uma vez só fora do next dev", () => {
     expect(listTopics()).toBe(topics);
     expect(areaTopics(topics[0].area)[0]).toBe(topics.find((t) => t.area === topics[0].area));

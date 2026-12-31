@@ -23,6 +23,7 @@ export type Question = {
   topicSlug: string;
   origin: Origin;
   source?: ExamSource; // obrigatório se origem === "exam"
+  outOfSyllabus?: true; // assunto fora do programa do edital: não entra em simulado, e a tela avisa
   statement: string; // aceita Markdown
   choices: [string, string, string, string, string]; // A–E
   answerKey: 0 | 1 | 2 | 3 | 4;
@@ -50,4 +51,4 @@ export type RenderedQuestion = Omit<Question, "statement" | "choices" | "explana
 };
 
 /** O mínimo para contar e sortear questões, sem o texto. */
-export type QuestionMeta = Pick<Question, "id" | "area" | "subarea" | "topicSlug" | "origin">;
+export type QuestionMeta = Pick<Question, "id" | "area" | "subarea" | "topicSlug" | "origin" | "outOfSyllabus">;

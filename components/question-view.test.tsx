@@ -33,6 +33,13 @@ describe("QuestionView", () => {
     expect(screen.getByRole("radio", { name: "B) alt-b" })).toBeInTheDocument();
   });
 
+  it("avisa no nome da questão quando o assunto está fora do programa do edital", () => {
+    const { rerender } = render(<QuestionView question={{ ...question, outOfSyllabus: true }} number={1} choice={null} reveal={false} />);
+    expect(screen.getByRole("group", { name: /Questão autoral\s*· Fora do programa do edital$/ })).toBeInTheDocument();
+    rerender(<QuestionView question={question} number={1} choice={null} reveal={false} />);
+    expect(screen.queryByText(/Fora do programa/)).toBeNull();
+  });
+
   it("da fonte do gabarito, mostra só o que ela afirma", () => {
     const answerKeySource = "Gabarito da prova objetiva. O gabarito não informa se é preliminar ou definitivo.";
     const source = { agency: "Itanhaém/SP (VUNESP)", year: 2017, position: "Agente", number: 3, answerKeySource };

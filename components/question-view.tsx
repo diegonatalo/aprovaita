@@ -40,6 +40,7 @@ export const QuestionView = ({
         {question.origin === "exam" && question.source
           ? `${question.source.agency} ${question.source.year}, ${question.source.position}, nº ${question.source.number}`
           : "Questão autoral"}
+        {question.outOfSyllabus && <span className="text-warning"> · Fora do programa do edital</span>}
       </legend>
       <RichText className="clear-both mb-4 leading-relaxed" html={question.statementHtml} />
       <div className="space-y-2.5">

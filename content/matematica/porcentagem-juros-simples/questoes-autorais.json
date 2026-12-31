@@ -52,6 +52,7 @@
     "area": "matematica",
     "topicSlug": "porcentagem-juros-simples",
     "origin": "authored",
+    "outOfSyllabus": true,
     "statement": "Um capital de R$ 2.000,00 foi aplicado a juros simples, à taxa de 3% ao mês, por 5 meses. O valor dos juros obtidos foi de",
     "choices": [
       "R$ 150,00.",

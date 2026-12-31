@@ -30,9 +30,14 @@ export function renderQuestion({ statement, choices, explanation, ...rest }: Que
 /** O que vai no HTML de simulado e revisão: só o necessário para contar e sortear, sem os textos. */
 export function loadBankIndex() {
   const { questions, info } = loadBank();
-  const index: QuestionMeta[] = questions.map(({ id, area, subarea, topicSlug, origin }) =>
-    subarea ? { id, area, subarea, topicSlug, origin } : { id, area, topicSlug, origin },
-  );
+  const index: QuestionMeta[] = questions.map(({ id, area, subarea, topicSlug, origin, outOfSyllabus }) => ({
+    id,
+    area,
+    ...(subarea && { subarea }),
+    topicSlug,
+    origin,
+    ...(outOfSyllabus && { outOfSyllabus }),
+  }));
   return { index, info };
 }
 

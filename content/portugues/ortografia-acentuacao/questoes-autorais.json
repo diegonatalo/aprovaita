@@ -4,6 +4,7 @@
     "area": "portugues",
     "topicSlug": "ortografia-acentuacao",
     "origin": "authored",
+    "outOfSyllabus": true,
     "statement": "Todas as palavras de uma das alternativas são acentuadas por serem proparoxítonas. Assinale-a.",
     "choices": [
       "café, jacaré, sofá.",
@@ -20,6 +21,7 @@
     "area": "portugues",
     "topicSlug": "ortografia-acentuacao",
     "origin": "authored",
+    "outOfSyllabus": true,
     "statement": "O acento gráfico em \"saúde\" e em \"país\" justifica-se pela regra do(a)",
     "choices": [
       "proparoxítona.",
@@ -36,6 +38,7 @@
     "area": "portugues",
     "topicSlug": "ortografia-acentuacao",
     "origin": "authored",
+    "outOfSyllabus": true,
     "statement": "Preencha as lacunas: \"Ele agiu ____ durante a prova e, por isso, recebeu o conceito de ____ aluno.\"",
     "choices": [
       "mal – mau",
@@ -52,6 +55,7 @@
     "area": "portugues",
     "topicSlug": "ortografia-acentuacao",
     "origin": "authored",
+    "outOfSyllabus": true,
     "statement": "Assinale a alternativa que completa corretamente a frase: \"____ você não compareceu à reunião?\"",
     "choices": [
       "Porque",
@@ -68,6 +72,7 @@
     "area": "portugues",
     "topicSlug": "ortografia-acentuacao",
     "origin": "authored",
+    "outOfSyllabus": true,
     "statement": "Assinale a alternativa em que todas as palavras estão grafadas corretamente.",
     "choices": [
       "excessão, privilegio, exitar",
