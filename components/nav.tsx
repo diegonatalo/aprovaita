@@ -6,6 +6,7 @@ import { Icon, Logo, type IconName } from "./icons";
 import { SITE_NAME } from "@/lib/site";
 import { useTheme } from "@/hooks/use-theme";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
+import { THEME_COLORS } from "@/lib/theme-color";
 
 type Destination = {
   href: string;
@@ -38,7 +39,7 @@ function active(path: string, d: Destination) {
 }
 
 export const ThemeButton = ({ className = "" }: { className?: string }) => {
-  const { theme, toggle } = useTheme(STORAGE_KEYS.theme);
+  const { theme, toggle } = useTheme(STORAGE_KEYS.theme, THEME_COLORS);
   const dark = theme === "dark";
   return (
     <button

@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import "./globals.css";
 import { RegisterServiceWorker } from "@/components/register-sw";
@@ -6,6 +6,7 @@ import { SkipLink } from "@/components/skip-link";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 import { themeScript } from "@/lib/theme";
+import { THEME_COLOR_META_SCRIPT, THEME_COLORS } from "@/lib/theme-color";
 
 const body = Figtree({ variable: "--font-body", subsets: ["latin"] });
 const title = Bricolage_Grotesque({ variable: "--font-heading", subsets: ["latin"] });
@@ -31,16 +32,11 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f2eb" },
-    { media: "(prefers-color-scheme: dark)", color: "#06151d" },
-  ] };
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${body.variable} ${title.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript(STORAGE_KEYS.theme) }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_COLOR_META_SCRIPT + themeScript(STORAGE_KEYS.theme, THEME_COLORS) }} />
       </head>
       <body className="min-h-screen">
         <SkipLink className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-card focus:p-3 focus:shadow-lg" />

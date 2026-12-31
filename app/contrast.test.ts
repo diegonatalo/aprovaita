@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { THEME_COLORS } from "@/lib/theme-color";
 
 const css = readFileSync("app/globals.css", "utf8");
 const block = (selector: string) => css.match(new RegExp(`^${selector} \\{([^}]*)\\}`, "m"))![1];
@@ -16,6 +17,10 @@ const contrast = (a: string, b: string) => {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (light + 0.05) / (dark + 0.05);
 };
+
+it("a barra do navegador tem a cor do fundo de cada tema", () => {
+  expect(THEME_COLORS).toEqual({ light: token(THEMES.claro, "background"), dark: token(THEMES.escuro, "background") });
+});
 
 describe("contraste da borda dos controles (WCAG 1.4.11, 3:1)", () => {
   it.each(Object.entries(THEMES))("tema %s, em todos os fundos", (_, theme) => {
