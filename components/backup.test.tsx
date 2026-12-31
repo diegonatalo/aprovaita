@@ -25,12 +25,21 @@ afterEach(() => {
 });
 
 describe("Backup", () => {
+  it("a região que anuncia o resultado já existe antes da mensagem", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<Backup />);
+    const status = screen.getByRole("status");
+    expect(status).toBeEmptyDOMElement();
+    choose(backupFile());
+    await waitFor(() => expect(status).toHaveTextContent("Progresso importado."));
+  });
+
   it("pede confirmação dizendo o que será substituído e importa", async () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<Backup />);
     choose(backupFile());
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Progresso importado.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Progresso importado."));
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining("(1 tópico estudado,"));
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining("(2 tópicos estudados,"));
     expect(topics()).toEqual({ "x/y": "seen", "x/z": "mastered" });
@@ -42,7 +51,7 @@ describe("Backup", () => {
     const json = backupJson({ ...EMPTY_PROGRESS, topics: { "x/y": "seen" } });
     choose(new File([json], "progresso-concurso-2026-03-01.json", { type: "application/json" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Progresso importado.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Progresso importado."));
     expect(topics()).toEqual({ "x/y": "seen" });
   });
 
@@ -51,7 +60,7 @@ describe("Backup", () => {
     render(<Backup />);
     choose(backupFile());
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Importação cancelada.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Importação cancelada."));
     expect(topics()).toEqual({ "a/b": "seen" });
   });
 
@@ -63,7 +72,7 @@ describe("Backup", () => {
     const read = vi.spyOn(file, "text");
     choose(file);
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Arquivo grande demais");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Arquivo grande demais"));
     expect(read).not.toHaveBeenCalled();
     expect(confirm).not.toHaveBeenCalled();
     expect(topics()).toEqual({ "a/b": "seen" });
@@ -77,7 +86,7 @@ describe("Backup", () => {
     render(<Backup />);
     choose(backupFile());
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Não deu para gravar o backup");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Não deu para gravar o backup"));
     vi.restoreAllMocks();
     expect(topics()).toEqual({ "a/b": "seen" });
   });
@@ -87,7 +96,7 @@ describe("Backup", () => {
     render(<Backup />);
     choose(new File(["{quebrado"], "x.json", { type: "application/json" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("JSON inválido.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("JSON inválido."));
     expect(confirm).not.toHaveBeenCalled();
   });
 
