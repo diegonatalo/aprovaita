@@ -23,6 +23,11 @@ const Bar = ({ correct, total }: { correct: number; total: number }) => {
   );
 };
 
+/**
+ * A nota, os acertos e o desempenho por área são os gravados na tentativa: se o banco de questões
+ * mudar depois, o resultado antigo não muda. Só o que depende do texto da questão (por tópico e
+ * gabarito comentado) usa o banco atual, com um aviso quando alguma questão saiu dele.
+ */
 export const Result = ({
   attempt,
   bank,
@@ -41,13 +46,14 @@ export const Result = ({
     headingRef.current?.focus();
   }, []);
   const questions = questionsInOrder(bank, attempt.order);
-  const c = grade(questions, attempt.answers);
-  const sortedTopics = Object.entries(c.byTopic).sort(
+  const missing = attempt.order.length - questions.length;
+  const blank = attempt.order.filter((id) => (attempt.answers[id] ?? null) === null).length;
+  const sortedTopics = Object.entries(grade(questions, attempt.answers).byTopic).sort(
     ([, a], [, b]) => a.correct / a.total - b.correct / b.total,
   );
 
   const visible = questions
-    .map((q, i) => ({ q, i }))
+    .map((q) => ({ q, number: attempt.order.indexOf(q.id) + 1 }))
     .filter(({ q }) => {
       const r = attempt.answers[q.id] ?? null;
       if (filter === "erradas") return r !== null && r !== q.answerKey;
@@ -62,29 +68,39 @@ export const Result = ({
       </button>
       <header className="space-y-2 card p-4">
         <h1 ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold text-muted focus:outline-none">Resultado — Simulado {attempt.mockExam}</h1>
-        <p className="font-display text-6xl font-extrabold tabular-nums text-accent">{formatScore(c.score)}</p>
-        {c.qualified === null ? (
+        <p className="font-display text-6xl font-extrabold tabular-nums text-accent">{formatScore(attempt.score)}</p>
+        {attempt.qualified === null ? (
           <p className="rounded-xl border border-warning bg-warning/10 p-3 text-sm text-warning">
-            Simulado reduzido ({c.total} questões, banco ainda incompleto). A nota é acertos × 100 ÷ {c.total}{" "}
+            Simulado reduzido ({attempt.total} questões, banco ainda incompleto). A nota é acertos × 100 ÷ {attempt.total}{" "}
             e <strong>não é comparável</strong> com o corte da prova ({EXAM.cutoffScore} pontos = 20 de 40).
           </p>
         ) : (
-          <p className={`font-semibold ${c.qualified ? "text-correct" : "text-error"}`}>
-            {c.qualified ? "Habilitado" : "Não habilitado"} (corte: {EXAM.cutoffScore})
+          <p className={`font-semibold ${attempt.qualified ? "text-correct" : "text-error"}`}>
+            {attempt.qualified ? "Habilitado" : "Não habilitado"} (corte: {EXAM.cutoffScore})
           </p>
         )}
         <p className="text-sm text-muted">
-          {c.correct} acertos · {c.mistakes} erros · {c.blank} em branco · tempo: {formatTime(attempt.seconds)}
+          {attempt.correct} acertos · {attempt.total - attempt.correct - blank} erros · {blank} em branco · tempo:{" "}
+          {formatTime(attempt.seconds)}
         </p>
+        {missing > 0 && (
+          <p className="text-sm text-warning">
+            {missing === 1
+              ? "1 questão desta prova não está mais no banco atual."
+              : `${missing} questões desta prova não estão mais no banco atual.`}{" "}
+            A nota é a do dia da prova; o desempenho por tópico e o gabarito comentado mostram só as que continuam no
+            banco.
+          </p>
+        )}
       </header>
 
       <section>
         <h2 className="mb-2 text-lg font-bold">Desempenho por área</h2>
         <div className="space-y-2">
-          {(Object.keys(c.byArea) as Area[]).map((a) => (
+          {(Object.keys(attempt.byArea) as Area[]).map((a) => (
             <div key={a}>
               <p className="text-sm font-medium">{AREA_NAMES[a]}</p>
-              <Bar {...c.byArea[a]} />
+              <Bar {...attempt.byArea[a]} />
             </div>
           ))}
         </div>
@@ -123,8 +139,8 @@ export const Result = ({
           ))}
         </div>
         {visible.length === 0 && <p className="text-sm text-muted">Nenhuma questão neste filtro.</p>}
-        {visible.map(({ q, i }) => (
-          <QuestionView key={q.id} question={q} number={i + 1} choice={attempt.answers[q.id] ?? null} reveal />
+        {visible.map(({ q, number }) => (
+          <QuestionView key={q.id} question={q} number={number} choice={attempt.answers[q.id] ?? null} reveal />
         ))}
       </section>
     </div>
