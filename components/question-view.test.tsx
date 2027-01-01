@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { RenderedQuestion } from "@/types";
 import { QuestionView } from "./question-view";
 
@@ -31,6 +31,29 @@ describe("QuestionView", () => {
     expect(screen.getByRole("radio", { name: "A) alt-a (correta)" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "C) alt-c (sua resposta)" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "B) alt-b" })).toBeInTheDocument();
+  });
+
+  it("com outra ordem na tela, a letra muda, mas a resposta salva continua na mesma alternativa", async () => {
+    const reordered = { ...question, choiceOrder: [3, 1, 2, 0, 4] };
+    const onChoose = vi.fn<(i: number) => void>();
+    const { rerender } = render(<QuestionView question={reordered} number={1} choice={null} onChoose={onChoose} reveal={false} />);
+    expect(screen.getAllByRole("radio").map((radio) => radio.closest("label")?.textContent)).toEqual([
+      expect.stringContaining("alt-d"),
+      expect.stringContaining("alt-b"),
+      expect.stringContaining("alt-c"),
+      expect.stringContaining("alt-a"),
+      expect.stringContaining("alt-e"),
+    ]);
+    await userEvent.click(screen.getByRole("radio", { name: "A) alt-d" }));
+    expect(onChoose).toHaveBeenCalledWith(3);
+
+    // Respostas 0 (certa) e 3 (errada) gravadas quando a tela seguia a ordem do arquivo.
+    rerender(<QuestionView question={reordered} number={1} choice={0} reveal />);
+    expect(screen.getByRole("radio", { name: "D) alt-a (correta) (sua resposta)" })).toBeChecked();
+    expect(screen.getByText(/^Gabarito: D/)).toHaveTextContent("você acertou");
+    rerender(<QuestionView question={reordered} number={1} choice={3} reveal />);
+    expect(screen.getByRole("radio", { name: "A) alt-d (sua resposta)" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "D) alt-a (correta)" })).not.toBeChecked();
   });
 
   it("avisa no nome da questão quando o assunto está fora do programa do edital", () => {

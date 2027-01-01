@@ -109,7 +109,8 @@
       "20 de dezembro a 31 de janeiro, apenas."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A, conforme o parágrafo único do art. 117: recesso de 6 de dezembro a 31 de janeiro e de 1º a 31 de julho. Os prazos regimentais não correm no recesso (art. 300)."
+    "choiceOrder": [1, 0, 2, 3, 4],
+    "explanation": "Correta: B, conforme o parágrafo único do art. 117: recesso de 6 de dezembro a 31 de janeiro e de 1º a 31 de julho. Os prazos regimentais não correm no recesso (art. 300)."
   },
   {
     "id": "LEG-R-A8",

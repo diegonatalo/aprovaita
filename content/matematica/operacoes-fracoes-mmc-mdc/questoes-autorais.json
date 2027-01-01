@@ -93,7 +93,8 @@
       "14."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A. 2³ = 8; (−3)² = 9; √49 = 7. Logo 8 + 9 − 7 = 10. B: calcula 2³ como 2 × 3 = 6 (6 + 9 − 7 = 8). As demais alternativas não resultam do cálculo. Atenção ao sinal: (−3)² é 9, e não −9."
+    "choiceOrder": [1, 0, 2, 3, 4],
+    "explanation": "Correta: B. 2³ = 8; (−3)² = 9; √49 = 7. Logo 8 + 9 − 7 = 10. A: calcula 2³ como 2 × 3 = 6 (6 + 9 − 7 = 8). As demais alternativas não resultam do cálculo. Atenção ao sinal: (−3)² é 9, e não −9."
   },
   {
     "id": "MAT-OP-A7",

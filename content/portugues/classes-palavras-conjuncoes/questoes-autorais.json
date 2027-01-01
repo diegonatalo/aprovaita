@@ -93,7 +93,8 @@
       "artigo definido e numeral cardinal."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A. “Dois” indica quantidade (cardinal) e “primeiro” indica ordem (ordinal). B e D: “dois” não é artigo, pois indica quantidade. C: inverte as classificações. E: “dois” não é artigo definido; os artigos definidos são o, a, os, as."
+    "choiceOrder": [4, 1, 2, 3, 0],
+    "explanation": "Correta: E. “Dois” indica quantidade (cardinal) e “primeiro” indica ordem (ordinal). A: “dois” não é artigo definido; os artigos definidos são o, a, os, as. B e D: “dois” não é artigo, pois indica quantidade. C: inverte as classificações."
   },
   {
     "id": "PT-CLAS-A7",
@@ -109,6 +110,7 @@
       "Passou por aqui um senhor de chapéu."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A. Em “um só documento”, “um” enfatiza a quantidade (nenhum sequer), valor de numeral. Nas demais, “um” apenas apresenta um substantivo de forma indefinida, sem destacar quantidade: artigo indefinido."
+    "choiceOrder": [2, 1, 0, 3, 4],
+    "explanation": "Correta: C. Em “um só documento”, “um” enfatiza a quantidade (nenhum sequer), valor de numeral. Nas demais, “um” apenas apresenta um substantivo de forma indefinida, sem destacar quantidade: artigo indefinido."
   }
 ]

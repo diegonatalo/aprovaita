@@ -93,7 +93,8 @@
       "10 cm."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A. 9² + 12² = 81 + 144 = 225, e √225 = 15. B: soma os catetos. C: usa 2 × 9. D e E: não resultam do teorema (a terna é 9-12-15, múltipla de 3-4-5)."
+    "choiceOrder": [3, 1, 2, 0, 4],
+    "explanation": "Correta: D. 9² + 12² = 81 + 144 = 225, e √225 = 15. B: soma os catetos. C: usa 2 × 9. A e E: não resultam do teorema (a terna é 9-12-15, múltipla de 3-4-5)."
   },
   {
     "id": "MAT-GEO-A7",
@@ -109,7 +110,8 @@
       "3 m."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A. A escada é a hipotenusa: altura² = 5² − 3² = 25 − 9 = 16, logo altura = 4 m (terna 3-4-5). B: subtrai 5 − 3. C: soma 5 + 3. D: não resulta do cálculo."
+    "choiceOrder": [1, 0, 2, 3, 4],
+    "explanation": "Correta: B. A escada é a hipotenusa: altura² = 5² − 3² = 25 − 9 = 16, logo altura = 4 m (terna 3-4-5). A: subtrai 5 − 3. C: soma 5 + 3. D: não resulta do cálculo."
   },
   {
     "id": "MAT-GEO-A8",
@@ -141,6 +143,7 @@
       "20 cm."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A. Pelo Teorema de Tales, 6/9 = 10/x, então x = 9 × 10 ÷ 6 = 15 cm. B: soma 6 + 6. C: dobra 9. D e E: não resultam da proporção."
+    "choiceOrder": [4, 1, 2, 3, 0],
+    "explanation": "Correta: E. Pelo Teorema de Tales, 6/9 = 10/x, então x = 9 × 10 ÷ 6 = 15 cm. B: soma 6 + 6. C: dobra 9. A e D: não resultam da proporção."
   }
 ]

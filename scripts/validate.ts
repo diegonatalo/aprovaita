@@ -1,6 +1,7 @@
 // npm run validate — falha (exit 1) se o conteúdo violar as regras do projeto.
 import { EXAM } from "@/lib/exam";
 import { listTopics } from "@/lib/content";
+import { answerLetter, isValidChoiceOrder } from "@/lib/choice-order";
 import { brokenLinks } from "@/lib/content-links";
 import { hasDuplicateChoices, KNOWN_DUPLICATE_CHOICES } from "@/lib/content-exceptions";
 import { gaps } from "@/lib/mock-exam";
@@ -49,6 +50,13 @@ function check(q: Question, where: string, expected: "authored" | "exam", slug: 
     else mistakes.push(`${r}: alternativas repetidas`);
   }
   if (![0, 1, 2, 3, 4].includes(q.answerKey as number)) mistakes.push(`${r}: gabarito ausente ou inválido`);
+  if (q.choiceOrder !== undefined) {
+    if (q.origin !== "authored") mistakes.push(`${r}: "choiceOrder" só em questão autoral (a da banca segue a prova)`);
+    if (!Array.isArray(q.choiceOrder) || !isValidChoiceOrder(q.choiceOrder))
+      mistakes.push(`${r}: "choiceOrder" precisa ter os índices 0 a 4, uma vez cada`);
+  }
+  if (q.explanation?.match(/^Correta: ([A-E])\b/)?.[1] !== answerLetter(q))
+    mistakes.push(`${r}: o comentário precisa começar com "Correta: ${answerLetter(q)}", a letra do gabarito na tela`);
   if (!q.statement?.trim()) mistakes.push(`${r}: enunciado vazio`);
   if (!q.explanation?.trim()) mistakes.push(`${r}: comentário vazio`);
   checkLinks(`${q.statement}\n${q.explanation}`, r);
