@@ -2,15 +2,15 @@
 
 import { useId } from "react";
 import { RichText } from "./rich-text";
+import { answerLetter, shownChoices } from "@/lib/choice-order";
 import type { RenderedQuestion } from "@/types";
-
-const LETTERS = ["A", "B", "C", "D", "E"] as const;
 
 /**
  * Mostra uma questão. Com `reveal`, destaca o gabarito e exibe o comentário.
  *
  * A letra da alternativa entra no nome do rádio ("A) …"), porque o gabarito fala por letra; o
  * círculo visível fica `aria-hidden` e a letra vai em `sr-only`, para não ser lida duas vezes.
+ * `choice` e `onChoose` usam o índice em `choices`, que nem sempre é a posição na tela (`choiceOrder`).
  * Com `reveal`, "(correta)" e "(sua resposta)" vão no nome também: a cor da borda não é anunciada.
  */
 export const QuestionView = ({
@@ -44,7 +44,7 @@ export const QuestionView = ({
       </legend>
       <RichText className="clear-both mb-4 leading-relaxed" html={question.statementHtml} />
       <div className="space-y-2.5">
-        {question.choicesHtml.map((alt, i) => {
+        {shownChoices(question).map(({ letter, index: i }) => {
           const correctChoice = reveal && i === question.answerKey;
           const wrongChoice = reveal && choice === i && i !== question.answerKey;
           const flagged = choice === i;
@@ -69,7 +69,7 @@ export const QuestionView = ({
                 disabled={reveal || !onChoose}
                 onChange={() => onChoose?.(i)}
               />
-              <span className="sr-only">{LETTERS[i]})</span>{" "}
+              <span className="sr-only">{letter})</span>{" "}
               <span
                 aria-hidden
                 className={`mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
@@ -82,9 +82,9 @@ export const QuestionView = ({
                         : "border-control text-muted"
                 }`}
               >
-                {LETTERS[i]}
+                {letter}
               </span>
-              <RichText inline className="pt-0.5" html={alt} />
+              <RichText inline className="pt-0.5" html={question.choicesHtml[i]} />
               {reveal && (i === question.answerKey || choice === i) && (
                 <>
                   {" "}
@@ -100,7 +100,7 @@ export const QuestionView = ({
       {reveal && (
         <div className="mt-4 rounded-xl bg-card-2 p-3.5 text-sm">
           <p className="font-semibold">
-            Gabarito: {LETTERS[question.answerKey]}
+            Gabarito: {answerLetter(question)}
             {showStatus &&
               (choice === null ? (
                 <span className="text-muted"> · não respondida</span>

@@ -14,7 +14,7 @@
 // Estratégias: `/_next/static/` (imutável) vem do cache primeiro; o resto, rede primeiro.
 // Offline, só navegações caem na página `/app`; outros recursos falham normalmente.
 // Mude VERSION para descartar caches antigos. Regras testadas em lib/service-worker.test.ts.
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL_CACHE = `aprovaita-shell-${VERSION}`;
 const PAGES_CACHE = `aprovaita-pages-${VERSION}`;
 const ASSETS_CACHE = `aprovaita-assets-${VERSION}`;

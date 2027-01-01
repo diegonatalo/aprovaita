@@ -93,7 +93,8 @@
       "1 Controlador Interno (Função de Confiança), apenas, sem outros servidores."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A, conforme o art. 43 da Res. 525/2025. Cuidado: a LC 252/2025 extinguiu o cargo de Controlador Interno (art. 94), mas a Res. 525 o prevê como função de confiança. O Auxiliar Administrativo é cargo extinto na vacância (LC 252, art. 93)."
+    "choiceOrder": [3, 1, 2, 0, 4],
+    "explanation": "Correta: D, conforme o art. 43 da Res. 525/2025. Cuidado: a LC 252/2025 extinguiu o cargo de Controlador Interno (art. 94), mas a Res. 525 o prevê como função de confiança. O Auxiliar Administrativo é cargo extinto na vacância (LC 252, art. 93)."
   },
   {
     "id": "LEG-N-A7",
@@ -109,6 +110,7 @@
       "1 Procurador Jurídico e 1 Controlador Interno, ambos cargos efetivos."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A, conforme o art. 52. A alternativa C descreve a Assessoria Jurídico-Legislativa (art. 54), que tem 2 Assessores Jurídicos em comissão, 2 Analistas Legislativos e 1 Agente Administrativo efetivos."
+    "choiceOrder": [4, 1, 2, 3, 0],
+    "explanation": "Correta: E, conforme o art. 52. A alternativa C descreve a Assessoria Jurídico-Legislativa (art. 54), que tem 2 Assessores Jurídicos em comissão, 2 Analistas Legislativos e 1 Agente Administrativo efetivos."
   }
 ]

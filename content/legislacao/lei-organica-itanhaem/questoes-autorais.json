@@ -109,7 +109,8 @@
       "perda de metade da remuneração."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A, conforme o art. 47: a ausência por mais de 20 dias sem licença da Câmara acarreta a perda do cargo ou mandato. A mesma regra aparece no art. 23, VIII, entre as competências privativas da Câmara."
+    "choiceOrder": [4, 1, 2, 3, 0],
+    "explanation": "Correta: E, conforme o art. 47: a ausência por mais de 20 dias sem licença da Câmara acarreta a perda do cargo ou mandato. A mesma regra aparece no art. 23, VIII, entre as competências privativas da Câmara."
   },
   {
     "id": "LEG-O-A8",

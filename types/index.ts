@@ -26,7 +26,14 @@ export type Question = {
   outOfSyllabus?: true; // assunto fora do programa do edital: não entra em simulado, e a tela avisa
   statement: string; // aceita Markdown
   choices: [string, string, string, string, string]; // A–E
-  answerKey: 0 | 1 | 2 | 3 | 4;
+  answerKey: 0 | 1 | 2 | 3 | 4; // índice em `choices`
+  /**
+   * Ordem das alternativas na tela (índices de `choices`), quando não é a do arquivo; só em questão
+   * autoral. O progresso salvo e os backups guardam o índice em `choices`, então, numa questão já
+   * publicada, uma alternativa muda de letra por aqui, nunca trocando `choices` ou `answerKey` de
+   * ordem. As letras do comentário são as da tela.
+   */
+  choiceOrder?: readonly number[];
   explanation: string; // por que a certa está certa e as outras erradas
 };
 

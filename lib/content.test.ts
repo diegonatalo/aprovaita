@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadBank } from "@/lib/bank";
+import { answerLetter, isValidChoiceOrder } from "@/lib/choice-order";
 import { AREAS, areaTopics, findTopic, listTopics } from "@/lib/content";
 import { hasDuplicateChoices, KNOWN_DUPLICATE_CHOICES } from "@/lib/content-exceptions";
 
@@ -31,6 +32,25 @@ describe("conteúdo do banco", () => {
     for (const q of questions) {
       expect(q.choices, q.id).toHaveLength(5);
       expect([0, 1, 2, 3, 4], q.id).toContain(q.answerKey);
+    }
+  });
+
+  it("o comentário de cada questão começa pela letra do gabarito na tela", () => {
+    for (const q of loadBank().questions) {
+      expect(q.explanation.match(/^Correta: ([A-E])\b/)?.[1], q.id).toBe(answerLetter(q));
+    }
+  });
+
+  it("só questão autoral muda a ordem das alternativas na tela, e com as cinco", () => {
+    for (const q of loadBank().questions.filter((item) => item.choiceOrder)) {
+      expect(q.origin, q.id).toBe("authored");
+      expect(isValidChoiceOrder(q.choiceOrder!), q.id).toBe(true);
+    }
+  });
+
+  it("nas questões autorais, o gabarito não repete a letra três vezes seguidas num tópico", () => {
+    for (const topic of topics) {
+      expect(topic.authored.map(answerLetter).join(""), topic.slug).not.toMatch(/(.)\1\1/);
     }
   });
 

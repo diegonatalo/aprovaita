@@ -93,7 +93,8 @@
       "Há muita necessidade em pessoal no setor."
     ],
     "answerKey": 0,
-    "explanation": "Correta: A. “Acesso” pede “a” (acesso aos documentos). B: “acesso de” está errado. C: “aversão” pede “a” (ou “por”, “para com”), e não “com”. D: “ávido” pede “de” (ávido de/por novidades). E: “necessidade” pede “de” (necessidade de pessoal)."
+    "choiceOrder": [2, 1, 0, 3, 4],
+    "explanation": "Correta: C. “Acesso” pede “a” (acesso aos documentos). A: “aversão” pede “a” (ou “por”, “para com”), e não “com”. B: “acesso de” está errado. D: “ávido” pede “de” (ávido de/por novidades). E: “necessidade” pede “de” (necessidade de pessoal)."
   },
   {
     "id": "PT-REG-A7",

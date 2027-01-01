@@ -156,6 +156,33 @@ describe("MockExamApp", () => {
     expect(screen.getByText("Enunciado q1")).toBeInTheDocument();
   });
 
+  it("com muitas tentativas, o gráfico mostra só as 20 últimas, e a lista, todas", () => {
+    const attempts = Array.from({ length: 30 }, (_, i) => ({
+      id: `t${i}`,
+      mockExam: "A",
+      startedAt: `2026-03-${String(i + 1).padStart(2, "0")}T12:00:00.000Z`,
+      seconds: 60,
+      order: ["q1"],
+      answers: { q1: 0 },
+      correct: 1,
+      total: 1,
+      score: i,
+      partial: false,
+      qualified: false,
+      byArea: { portugues: { correct: 1, total: 1 } },
+    }));
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ version: 2, topics: {}, quizzes: {}, mistakes: [], attempts }));
+    render(<MockExamApp index={index} info={{}} />);
+
+    const bars = [...screen.getByRole("img", { name: "Evolução das notas" }).children];
+    expect(bars).toHaveLength(20);
+    // da mais antiga das 20 (à esquerda) à última
+    expect(bars[0]).toHaveAttribute("title", expect.stringMatching(/^11\/03.*: 10/));
+    expect(bars[19]).toHaveAttribute("title", expect.stringMatching(/^30\/03.*: 29/));
+    expect(screen.getAllByRole("button", { name: "Ver" })).toHaveLength(30);
+    expect(screen.getByText(/O gráfico mostra as 20 últimas tentativas/)).toBeInTheDocument();
+  });
+
   it("prova em andamento com id do protótipo (\"constructor\") não conta como questão do banco", async () => {
     store(session({ order: ["constructor", "toString"] }));
     render(<MockExamApp index={index} info={{}} />);

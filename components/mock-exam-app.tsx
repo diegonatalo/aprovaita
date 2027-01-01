@@ -23,6 +23,9 @@ type Screen =
 const ORIGIN: Record<"A" | "B", Origin> = { A: "authored", B: "exam" };
 const TITLE = { A: "Simulado A — questões autorais", B: "Simulado B — questões reais da banca" };
 
+/** Barras do gráfico do histórico: mais que isso não cabe em 320 px (a lista embaixo mostra todas). */
+const CHART_ATTEMPTS = 20;
+
 const NO_QUESTIONS: Record<string, RenderedQuestion> = {};
 
 /**
@@ -216,7 +219,7 @@ export const MockExamApp = ({
         ) : (
           <>
             <div role="img" aria-label="Evolução das notas" className="flex h-28 items-end gap-1 card p-3">
-              {[...attempts].reverse().map((t) => (
+              {attempts.slice(0, CHART_ATTEMPTS).reverse().map((t) => (
                 <div
                   key={t.id}
                   title={`${formatDate(t.startedAt)}: ${formatScore(t.score)}${t.partial ? " (reduzido)" : ""}`}
@@ -225,7 +228,10 @@ export const MockExamApp = ({
                 />
               ))}
             </div>
-            <p className="text-xs text-muted">Barras claras: simulados reduzidos (nota sobre menos de 40 questões).</p>
+            <p className="text-xs text-muted">
+              Barras claras: simulados reduzidos (nota sobre menos de 40 questões).
+              {attempts.length > CHART_ATTEMPTS && ` O gráfico mostra as ${CHART_ATTEMPTS} últimas tentativas; a lista, todas.`}
+            </p>
             <ul className="space-y-2">
               {attempts.map((t) => (
                 <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 card p-3 text-sm">
