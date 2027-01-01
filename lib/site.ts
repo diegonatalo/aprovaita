@@ -1,6 +1,6 @@
 /** URL pública do site. Para outro domínio, defina NEXT_PUBLIC_SITE_URL no build. */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://aprovaita.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://aprovaita.vercel.app"
 ).replace(/\/+$/, "");
 
 export const SITE_NAME = "Aprova Ita";
