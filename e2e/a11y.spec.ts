@@ -86,6 +86,28 @@ test.describe("320×640 sem rolagem horizontal", () => {
     await startExam(page);
     await expectNoHorizontalScroll(page);
   });
+
+  test("histórico com muitas tentativas", async ({ page }) => {
+    const attempts = Array.from({ length: 40 }, (_, i) => ({
+      id: `A-${i}`,
+      mockExam: "A",
+      startedAt: new Date(Date.UTC(2026, 0, i + 1, 12)).toISOString(),
+      seconds: 3600,
+      order: [],
+      answers: {},
+      correct: 20,
+      total: 40,
+      score: 50,
+      partial: false,
+      qualified: true,
+      byArea: {},
+    }));
+    const progress = JSON.stringify({ version: 2, topics: {}, quizzes: {}, mistakes: [], attempts });
+    await page.addInitScript((text) => localStorage.setItem("aprovaita:progress:v1", text), progress);
+    await page.goto("/app/simulado");
+    await expect(page.getByRole("img", { name: "Evolução das notas" })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
 });
 
 const startExam = async (page: Page, name = "Simulado A — questões autorais") => {
